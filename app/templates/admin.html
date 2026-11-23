@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmlakPro - Admin & Ofis Yönetim Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Üst Menü -->
+    <header class="bg-white shadow-sm border-b px-6 py-3 flex justify-between items-center">
+        <div class="flex items-center space-x-2">
+            <span class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-lg text-lg">EmlakPro</span>
+            <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">Yönetim & Moderasyon</span>
+        </div>
+        <div class="space-x-4 text-sm font-medium">
+            <a href="/" class="text-gray-600 hover:text-indigo-600">← Harita & Vitrine Dön</a>
+            <a href="/admin" class="text-indigo-600 font-bold">Admin / Ofis Paneli</a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto p-6 space-y-8">
+
+        <!-- BÖLÜM 1: YENİ İLAN EKLEME FORMU (Emlak Ofisi Görünümü) -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-1">Yeni İlan Oluştur (Haritadan Konum Seçmeli)</h2>
+            <p class="text-xs text-gray-500 mb-4">Eklenen ilanlar EIDS doğrulaması için önce Admin Onay Kuyruğuna düşer.</p>
+
+            <form action="/admin/add-property" method="POST" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Sol: Form Alanları -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">İlan Başlığı *</label>
+                        <input type="text" name="title" required placeholder="Örn: Bostanlı Sahil Yakını Sıfır 3+1"
+                               class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Fiyat (₺) *</label>
+                            <input type="number" name="price" required placeholder="6500000"
+                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Tahmini Aylık Kira (₺)</label>
+                            <input type="number" name="estimated_monthly_rent" placeholder="32000"
+                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Brüt m² *</label>
+                            <input type="number" name="gross_sqm" required placeholder="135"
+                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Net m² *</label>
+                            <input type="number" name="net_sqm" required placeholder="120"
+                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Oda Sayısı *</label>
+                            <select name="room_count" class="w-full border rounded-lg px-3 py-2 text-sm">
+                                <option value="1+1">1+1</option>
+                                <option value="2+1">2+1</option>
+                                <option value="3+1" selected>3+1</option>
+                                <option value="4+1">4+1</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Bina Yaşı *</label>
+                            <input type="number" name="building_age" required value="3"
+                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Deprem Yönetmeliği</label>
+                            <select name="earthquake_regulation" class="w-full border rounded-lg px-3 py-2 text-sm">
+                                <option value="2018_sonrasi">2018 Sonrası</option>
+                                <option value="2000_2018">2000 - 2018 Arası</option>
+                                <option value="1999_oncesi">1999 Öncesi</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">EIDS Taşınmaz No *</label>
+                            <input type="text" name="eids_tasinmaz_no" required placeholder="TR-35-000111"
+                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Açık Adres Detayı *</label>
+                        <input type="text" name="address_detail" required placeholder="Örn: Bestekar Sadi Hoşses Sk. No:12 Bostanlı"
+                               class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+
+                    <!-- Gizli veya Salt Okunur Koordinat Alanları -->
+                    <div class="grid grid-cols-2 gap-3 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-indigo-900">Enlem (Latitude)</label>
+                            <input type="text" id="lat" name="lat" readonly required value="38.4545"
+                                   class="w-full bg-white border rounded px-2 py-1 text-xs text-gray-700">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-indigo-900">Boylam (Longitude)</label>
+                            <input type="text" id="lng" name="lng" readonly required value="27.0980"
+                                   class="w-full bg-white border rounded px-2 py-1 text-xs text-gray-700">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                        İlanı Kaydet ve Onaya Gönder
+                    </button>
+                </div>
+
+                <!-- Sağ: Konum Seçme Haritası -->
+                <div class="flex flex-col">
+                    <span class="text-xs font-semibold text-gray-700 mb-1">📍 Evin konumunu seçmek için haritaya tıklayın:</span>
+                    <div id="picker-map" class="w-full h-80 lg:h-full rounded-xl border border-gray-300 z-0"></div>
+                </div>
+            </form>
+        </section>
+
+        <!-- BÖLÜM 2: ADMİN MODERASYON & ONAY KUYRUĞU -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h2 class="text-lg font-bold text-gray-900 mb-4">Admin Moderasyon Kuyruğu & Tüm İlanlar</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b bg-gray-50 text-xs text-gray-600 uppercase">
+                            <th class="py-3 px-4">ID</th>
+                            <th class="py-3 px-4">İlan Başlığı</th>
+                            <th class="py-3 px-4">EIDS No</th>
+                            <th class="py-3 px-4">Fiyat</th>
+                            <th class="py-3 px-4">Durum</th>
+                            <th class="py-3 px-4 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        {% for p in all_properties %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-3 px-4 font-medium">#{{ p.id }}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-semibold text-gray-900">{{ p.title }}</div>
+                                <div class="text-xs text-gray-500">{{ p.room_count }} • {{ p.net_sqm }} m² • {{ p.address_detail }}</div>
+                            </td>
+                            <td class="py-3 px-4 font-mono text-xs">{{ p.eids_tasinmaz_no or '-' }}</td>
+                            <td class="py-3 px-4 font-bold text-indigo-600">{{ "{:,.0f}".format(p.price).replace(",", ".") }} ₺</td>
+                            <td class="py-3 px-4">
+                                {% if p.status == 'aktif' %}
+                                    <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Yayında (Aktif)</span>
+                                {% elif p.status == 'onay_bekliyor' %}
+                                    <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">⏳ Onay Bekliyor</span>
+                                {% else %}
+                                    <span class="bg-gray-200 text-gray-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">{{ p.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-right space-x-2">
+                                {% if p.status == 'onay_bekliyor' %}
+                                <form action="/admin/approve/{{ p.id }}" method="POST" class="inline">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                                        ✓ Onayla & Yayınla
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <form action="/admin/delete/{{ p.id }}" method="POST" class="inline">
+                                    <button type="submit" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                                        Sil
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const pickerMap = L.map('picker-map').setView([38.4545, 27.0980], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(pickerMap);
+
+        let marker = L.marker([38.4545, 27.0980], {draggable: true}).addTo(pickerMap);
+
+        function updateCoords(lat, lng) {
+            document.getElementById('lat').value = lat.toFixed(6);
+            document.getElementById('lng').value = lng.toFixed(6);
+        }
+
+        // Haritaya tıklandığında pini taşı ve koordinatları güncelle
+        pickerMap.on('click', function(e) {
+            marker.setLatLng(e.latlng);
+            updateCoords(e.latlng.lat, e.latlng.lng);
+        });
+
+        // Pin sürüklendiğinde koordinatları güncelle
+        marker.on('dragend', function(e) {
+            const pos = marker.getLatLng();
+            updateCoords(pos.lat, pos.lng);
+        });
+    </script>
+</body>
+</html>
