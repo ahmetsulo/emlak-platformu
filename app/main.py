@@ -1,6 +1,6 @@
 import json
 from typing import Optional
-from fastapi import FastAPI, Depends, Request, Form
+from fastapi import FastAPI, Depends, Request, Form ,from fastapi import FastAPI, Depends, Request, Form, File, UploadFile, Query
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -12,22 +12,75 @@ app = FastAPI(title="Yeni Nesil Emlak Platformu")
 templates = Jinja2Templates(directory="app/templates")
 
 @app.get("/")
-def home(request: Request, db: Session = Depends(get_db)):
-    query = text("""
+@app.get("/")
+def home(
+    request: Request,
+    q: Optional[str] = Query(None),
+    neighborhood_id: Optional[str] = Query(None),
+    room_count: Optional[str] = Query(None),
+    earthquake_regulation: Optional[str] = Query(None),
+    min_price: Optional[str] = Query(None),
+    max_price: Optional[str] = Query(None),
+    db: Session = Depends(get_db)
+):
+    conditions = ["p.status = 'aktif'"]
+    params = {}
+
+    if q and q.strip():
+        conditions.append("(p.title ILIKE :q OR p.address_detail ILIKE :q)")
+        params["q"] = f"%{q.strip()}%"
+
+    if neighborhood_id and neighborhood_id.strip().isdigit():
+        conditions.append("p.neighborhood_id = :nid")
+        params["nid"] = int(neighborhood_id.strip())
+
+    if room_count and room_count.strip():
+        conditions.append("p.room_count = :room_count")
+        params["room_count"] = room_count.strip()
+
+    if earthquake_regulation and earthquake_regulation.strip():
+        conditions.append("p.earthquake_regulation = :eq_reg")
+        params["eq_reg"] = earthquake_regulation.strip()
+
+    if min_price and min_price.strip():
+        try:
+            conditions.append("p.price >= :min_price")
+            params["min_price"] = float(min_price.strip())
+        except ValueError:
+            pass
+
+    if max_price and max_price.strip():
+        try:
+            conditions.append("p.price <= :max_price")
+            params["max_price"] = float(max_price.strip())
+        except ValueError:
+            pass
+
+    where_clause = " AND ".join(conditions)
+
+    query = text(f"""
         SELECT 
             p.id, p.title, p.price, p.net_sqm, p.room_count, 
             p.earthquake_regulation, p.estimated_monthly_rent, p.address_detail,
             u.company_name,
             n.avg_sqm_price,
             ST_Y(p.location::geometry) AS lat,
-            ST_X(p.location::geometry) AS lng
+            ST_X(p.location::geometry) AS lng,
+            (SELECT url FROM property_media WHERE property_id = p.id AND media_type = 'photo' ORDER BY is_cover DESC, id ASC LIMIT 1) AS cover_url
         FROM properties p
         JOIN users u ON p.user_id = u.id
         LEFT JOIN neighborhoods n ON p.neighborhood_id = n.id
-        WHERE p.status = 'aktif'
+        WHERE {where_clause}
         ORDER BY p.created_at DESC
     """)
-    rows = db.execute(query).fetchall()
+    rows = db.execute(query, params).fetchall()
+
+    # Filtre menüsü için veritabanındaki mahalleleri çek
+    neighborhoods = db.execute(text("""
+        SELECT id, city, district, neighborhood, avg_sqm_price 
+        FROM neighborhoods 
+        ORDER BY district, neighborhood
+    """)).fetchall()
 
     properties_list = []
     properties_json = []
@@ -48,10 +101,12 @@ def home(request: Request, db: Session = Depends(get_db)):
             "earthquake_regulation": r.earthquake_regulation,
             "address_detail": r.address_detail,
             "company_name": r.company_name,
+            "cover_url": r.cover_url,
             "score": score
         }
         properties_list.append(prop_dict)
         properties_json.append({
+            "id": r.id,
             "lat": r.lat,
             "lng": r.lng,
             "title": r.title,
@@ -72,10 +127,18 @@ def home(request: Request, db: Session = Depends(get_db)):
         context={
             "properties": properties_list,
             "properties_json": json.dumps(properties_json),
-            "pois_json": json.dumps(pois_json)
+            "pois_json": json.dumps(pois_json),
+            "neighborhoods": neighborhoods,
+            "filters": {
+                "q": q or "",
+                "neighborhood_id": neighborhood_id or "",
+                "room_count": room_count or "",
+                "earthquake_regulation": earthquake_regulation or "",
+                "min_price": min_price or "",
+                "max_price": max_price or ""
+            }
         }
     )
-
 # --- ADMİN VE OFİS PANELİ ROTALARI ---
 
 @app.get("/admin")
