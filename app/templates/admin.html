@@ -24,6 +24,104 @@
 
     <main class="max-w-7xl w-full mx-auto p-6 space-y-8">
 
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 mb-4">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-800">Günlük Randevu Takvimi (Dolu / Boş Çizelgesi)</h3>
+                <p class="text-xs text-slate-500">Tarih seçerek tüm ilanlardaki saatlik doluluk durumunu görebilirsiniz.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <label class="text-xs font-bold text-slate-600">Tarih:</label>
+                <input type="date" id="admin_cal_date" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-800">
+            </div>
+        </div>
+        <div id="admin_cal_grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-10">
+    <div class="bg-white rounded-2xl shadow-lg border-2 border-amber-400 ring-4 ring-amber-400/15 overflow-hidden">
+        <div class="px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-amber-400/40 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                </span>
+                <div>
+                    <h2 class="text-lg font-extrabold tracking-wide text-amber-400">Gelen Randevu Talepleri</h2>
+                    <p class="text-xs text-slate-300">Müşterilerin yerinde görme taleplerini buradan onaylayabilir veya iptal edebilirsiniz.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                {% set pending_count = appointments | selectattr('status', 'equalto', 'beklemede') | list | length if appointments else 0 %}
+                {% if pending_count > 0 %}
+                <span class="text-xs font-bold bg-amber-500 text-slate-950 px-3 py-1 rounded-full shadow-sm">
+                    {{ pending_count }} Bekleyen Talep
+                </span>
+                {% endif %}
+                <span class="text-xs font-semibold bg-slate-700/80 text-slate-200 border border-slate-600 px-3 py-1 rounded-full">
+                    Toplam: {{ appointments|length if appointments else 0 }}
+                </span>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-amber-50/70 border-b border-amber-200/80 text-slate-700 uppercase text-xs font-bold tracking-wider">
+                        <th class="py-3.5 px-5">İlan</th>
+                        <th class="py-3.5 px-5">Müşteri &amp; İletişim / Not</th>
+                        <th class="py-3.5 px-5">Randevu Tarihi</th>
+                        <th class="py-3.5 px-5">Durum</th>
+                        <th class="py-3.5 px-5 text-right">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% if appointments and appointments|length > 0 %}
+                        {% for app in appointments %}
+                        <tr class="{% if app.status == 'beklemede' %}bg-amber-50/30 hover:bg-amber-50/70{% else %}hover:bg-slate-50{% endif %} transition-colors">
+                            <td class="py-4 px-5 font-bold text-slate-800">
+                                <a href="/property/{{ app.property_id }}" class="text-amber-600 hover:text-amber-700 hover:underline">{{ app.property_title }}</a>
+                            </td>
+                            <td class="py-4 px-5 text-slate-700 font-medium">{{ app.buyer_note }}</td>
+                            <td class="py-4 px-5">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 font-semibold text-xs border border-slate-200">
+                                    {{ app.appointment_date }}
+                                </span>
+                            </td>
+                            <td class="py-4 px-5">
+                                {% if app.status == 'onaylandi' %}
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Onaylandı</span>
+                                {% elif app.status == 'reddedildi' %}
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">İptal Edildi</span>
+                                {% else %}
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">Beklemede</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4 px-5 text-right space-x-1.5 whitespace-nowrap">
+                                <form action="/admin/appointments/{{ app.id }}/status" method="POST" class="inline">
+                                    <input type="hidden" name="status" value="onaylandi">
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">Onayla</button>
+                                </form>
+                                <form action="/admin/appointments/{{ app.id }}/status" method="POST" class="inline">
+                                    <input type="hidden" name="status" value="reddedildi">
+                                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">İptal</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="py-8 text-center text-slate-400 font-medium">Henüz randevu talebi bulunmuyor.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
         <!-- BÖLÜM 1: YENİ İLAN EKLEME FORMU (Emlak Ofisi Görünümü) -->
         <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h2 class="text-lg font-bold text-gray-900 mb-1">Yeni İlan Oluştur (Haritadan Konum Seçmeli)</h2>
@@ -183,7 +281,10 @@
             </div>
         </section>
 
-    </main>
+    
+
+
+</main>
 
     <script>
         const pickerMap = L.map('picker-map').setView([38.4545, 27.0980], 15);
@@ -210,5 +311,67 @@
             updateCoords(pos.lat, pos.lng);
         });
     </script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const allAppts = [
+        {% if appointments %}
+            {% for a in appointments %}
+                {% if a.status in ['beklemede', 'onaylandi'] %}
+                {
+                    date: "{{ a.appointment_date }}".split(" ")[0],
+                    time: (("{{ a.appointment_date }}".split(" ")[1] || "").slice(0, 2) + ":00"),
+                    title: {{ a.property_title | tojson }},
+                    note: {{ a.buyer_note | tojson }},
+                    status: "{{ a.status }}"
+                },
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+    ];
+
+    const datePicker = document.getElementById("admin_cal_date");
+    const grid = document.getElementById("admin_cal_grid");
+    if (!datePicker || !grid) return;
+
+    const defaultDate = allAppts.length > 0 ? allAppts[0].date : new Date().toISOString().split("T")[0];
+    datePicker.value = defaultDate;
+
+    const hours = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+
+    function renderAdminCal(selectedDate) {
+        grid.innerHTML = "";
+        hours.forEach(h => {
+            const matches = allAppts.filter(x => x.date === selectedDate && x.time === h);
+            const card = document.createElement("div");
+            if (matches.length > 0) {
+                card.className = "p-2.5 rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-900";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-extrabold">${h}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">DOLU</span>
+                    </div>
+                    <div class="text-[11px] font-bold truncate" title="${matches[0].title}">${matches[0].title}</div>
+                    <div class="text-[10px] text-rose-700 truncate" title="${matches[0].note}">${matches[0].note}</div>
+                `;
+            } else {
+                card.className = "p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-extrabold">${h}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">BOŞ</span>
+                    </div>
+                    <div class="text-[11px] text-emerald-700">Randevuya müsait</div>
+                `;
+            }
+            grid.appendChild(card);
+        });
+    }
+
+    datePicker.addEventListener("change", (e) => renderAdminCal(e.target.value));
+    renderAdminCal(datePicker.value);
+});
+</script>
+
 </body>
 </html>

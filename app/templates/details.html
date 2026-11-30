@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ property.title }} | Vendi Gayrimenkul</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <nav class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center shadow">
+        <a href="/" class="text-xl font-bold tracking-wide text-amber-400">VENDİ GAYRİMENKUL</a>
+        <div class="space-x-4 text-sm">
+            <a href="/" class="hover:text-amber-400">İlanlar</a>
+            {% if current_user and current_user.role == 'admin' %}
+                <a href="/admin" class="bg-amber-500 text-slate-900 px-3 py-1.5 rounded font-semibold">Yönetim Paneli</a>
+            {% elif current_user %}
+                <a href="/logout" class="hover:text-amber-400">Çıkış Yap</a>
+            {% else %}
+                <a href="/login" class="hover:text-amber-400">Giriş Yap</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sol: İlan Bilgileri -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                {% if photos and photos|length > 0 %}
+                    <img src="{{ photos[0].url }}" alt="{{ property.title }}" class="w-full h-96 object-cover">
+                {% else %}
+                    <div class="w-full h-80 bg-slate-200 flex items-center justify-center text-slate-500">Görsel Bulunmuyor</div>
+                {% endif %}
+                <div class="p-6">
+                    <div class="flex flex-wrap justify-between items-start gap-4">
+                        <div>
+                            <span class="text-xs uppercase font-bold px-2.5 py-1 rounded bg-amber-100 text-amber-800">{{ property.listing_type or 'Satılık' }}</span>
+                            <h1 class="text-2xl font-bold mt-2 text-slate-900">{{ property.title }}</h1>
+                            <p class="text-slate-500 text-sm mt-1">{{ property.neighborhood_name or '' }} • {{ property.address_detail }}</p>
+                        </div>
+                        <div class="text-2xl font-extrabold text-emerald-700">
+                            {{ "{:,.0f}".format(property.price).replace(",", ".") }} ₺
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100 text-center">
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <div class="text-xs text-slate-500">Oda Sayısı</div>
+                            <div class="font-bold text-slate-800 mt-1">{{ property.room_count }}</div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <div class="text-xs text-slate-500">Net / Brüt m²</div>
+                            <div class="font-bold text-slate-800 mt-1">{{ property.net_sqm }} / {{ property.gross_sqm }} m²</div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <div class="text-xs text-slate-500">Bina Yaşı</div>
+                            <div class="font-bold text-slate-800 mt-1">{{ property.building_age }}</div>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-lg">
+                            <div class="text-xs text-slate-500">EİDS No</div>
+                            <div class="font-bold text-slate-800 mt-1">{{ property.eids_tasinmaz_no or '-' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ: Randevu Formu -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 h-fit">
+            <h2 class="text-lg font-bold text-slate-900">Yerinde Görme & Randevu</h2>
+            <p class="text-xs text-slate-500 mt-1">Danışman: <span class="font-semibold text-slate-700">{{ property.agent_name }}</span></p>
+
+            {% if success %}
+                <div class="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium">
+                    Randevu talebiniz alındı! Danışmanımız en kısa sürede sizinle iletişime geçecektir.
+                </div>
+            {% endif %}
+
+            
+        {% if request.query_params.get('dolu') == '1' %}
+        <div class="mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+            Seçtiğiniz tarih ve saat az önce doldu. Lütfen yeşil (müsait) bir saat seçin.
+        </div>
+        {% endif %}
+<form action="/property/{{ property.id }}/appointment" method="POST" class="mt-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Adınız Soyadınız</label>
+                    <input type="text" name="full_name" required value="{{ current_user.full_name if current_user else '' }}"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Telefon Numaranız</label>
+                    <input type="tel" name="phone" required value="{{ current_user.phone if current_user else '' }}" placeholder="05XX XXX XX XX"
+                           class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tarih</label>
+                        <input type="date" name="appointment_date" required
+                               class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Saat Seçimi (Canlı Doluluk)</label>
+                    <input type="hidden" name="appointment_time" id="selected_time_input" required>
+                    <div id="time_slots_grid" class="grid grid-cols-3 gap-2">
+                        <span class="col-span-3 text-xs text-slate-400 py-2">Önce yukarıdan tarih seçiniz...</span>
+                    </div>
+                    <div class="flex items-center gap-4 mt-2 text-[11px] text-slate-500">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span> Müsait</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span> Dolu</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Seçili</span>
+                    </div>
+                </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Notunuz (İsteğe Bağlı)</label>
+                    <textarea name="notes" rows="2" placeholder="Örn: Hafta sonu öğleden sonra uygunum."
+                              class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold py-2.5 rounded-lg text-sm transition">
+                    Randevu Talebi Oluştur
+                </button>
+            </form>
+        </div>
+    </main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const dateInput = document.querySelector('input[name="appointment_date"]');
+    const grid = document.getElementById("time_slots_grid");
+    const hiddenTime = document.getElementById("selected_time_input");
+    const propId = "{{ property.id }}";
+
+    if (!dateInput || !grid) return;
+
+    const today = new Date().toISOString().split("T")[0];
+    dateInput.min = today;
+    if (!dateInput.value) dateInput.value = today;
+
+    async function loadSlots(dateStr) {
+        if (!dateStr) return;
+        grid.innerHTML = '<span class="col-span-3 text-xs text-slate-400 py-2">Saatler kontrol ediliyor...</span>';
+        hiddenTime.value = "";
+        try {
+            const res = await fetch(`/api/properties/${propId}/slots?date=${dateStr}`);
+            const data = await res.json();
+            grid.innerHTML = "";
+            data.slots.forEach(slot => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                if (slot.available) {
+                    btn.className = "py-2 px-2 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition text-center";
+                    btn.innerHTML = `${slot.time} <span class="block text-[10px] font-normal">Boş</span>`;
+                    btn.onclick = () => {
+                        document.querySelectorAll("#time_slots_grid button[data-avail='1']").forEach(b => {
+                            b.className = "py-2 px-2 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition text-center";
+                        });
+                        btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold border-2 border-amber-500 bg-amber-400 text-slate-950 shadow-sm text-center";
+                        hiddenTime.value = slot.time;
+                    };
+                    btn.dataset.avail = "1";
+                } else {
+                    btn.disabled = true;
+                    btn.className = "py-2 px-2 rounded-lg text-xs font-bold border border-rose-200 bg-rose-100 text-rose-500 cursor-not-allowed opacity-75 text-center line-through";
+                    btn.innerHTML = `${slot.time} <span class="block text-[10px] font-normal no-underline">Dolu</span>`;
+                }
+                grid.appendChild(btn);
+            });
+        } catch (e) {
+            grid.innerHTML = '<span class="col-span-3 text-xs text-rose-500">Saatler yüklenemedi.</span>';
+        }
+    }
+
+    dateInput.addEventListener("change", (e) => loadSlots(e.target.value));
+    loadSlots(dateInput.value);
+});
+</script>
+
+</body>
+</html>

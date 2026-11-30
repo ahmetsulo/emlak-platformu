@@ -2,7 +2,7 @@ import os
 import json
 from typing import Optional
 from fastapi import FastAPI, Depends, Request, Form, File, UploadFile, Query
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
@@ -220,31 +220,42 @@ def register_submit(
     })
     new_user_id = result.fetchone().id
     db.commit()
-
     request.session["user_id"] = new_user_id
-    request.session["role"] = "ofis"
-    return RedirectResponse(url="/admin", status_code=303)
+    request.session["role"] = "musteri"
+    return RedirectResponse(url="/", status_code=303)
 
 @app.get("/logout")
 def logout(request: Request):
     request.session.clear()
     return RedirectResponse(url="/", status_code=303)
+
 @app.get("/admin")
 def admin_panel(request: Request, db: Session = Depends(get_db)):
+
+
     rows = db.execute(text("""
         SELECT id, title, price, net_sqm, room_count, eids_tasinmaz_no, address_detail, status
         FROM properties
         ORDER BY created_at DESC
     """)).fetchall()
 
+    appointments = db.execute(text("""
+        SELECT a.id, a.appointment_date, a.status, a.buyer_note, a.created_at,
+               p.title AS property_title, p.id AS property_id
+        FROM appointments a
+        JOIN properties p ON a.property_id = p.id
+        ORDER BY a.created_at DESC, a.id DESC
+    """)).fetchall()
     return templates.TemplateResponse(
         request=request,
         name="admin.html",
-        context={"all_properties": rows}
+        context={"all_properties": rows, "appointments": appointments}
     )
 
 @app.post("/admin/add-property")
+
 def add_property(
+    request: Request,
     title: str = Form(...),
     price: float = Form(...),
     estimated_monthly_rent: Optional[str] = Form(None),
@@ -259,6 +270,9 @@ def add_property(
     lng: float = Form(...),
     db: Session = Depends(get_db)
 ):
+    current_user = get_current_user(request, db)
+    if not current_user or current_user.role != "admin":
+        return RedirectResponse(url="/login", status_code=303)    
     rent_val = float(estimated_monthly_rent) if estimated_monthly_rent and estimated_monthly_rent.strip() else None
 
     insert_query = text("""
@@ -301,8 +315,139 @@ def approve_property(property_id: int, db: Session = Depends(get_db)):
     db.commit()
     return RedirectResponse(url="/admin", status_code=303)
 
-@app.post("/admin/delete/{property_id}")
-def delete_property(property_id: int, db: Session = Depends(get_db)):
-    db.execute(text("DELETE FROM properties WHERE id = :pid"), {"pid": property_id})
+@app.post("/login")
+def login_submit(
+    request: Request,
+    email: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    clean_email = email.strip().lower()
+    user = db.execute(
+        text("SELECT id, full_name, email, password_hash, role FROM users WHERE LOWER(email) = :email"),
+        {"email": clean_email}
+    ).fetchone()
+
+    if not user or not pwd_context.verify(password, user.password_hash):
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"error": "E-posta adresi veya şifre hatalı."}
+        )
+
+    request.session["user_id"] = user.id
+    request.session["role"] = user.role
+    target_url = "/admin" if user.role == "admin" else "/"
+    return RedirectResponse(url=target_url, status_code=303)
+
+
+@app.get("/api/properties/{property_id}/slots")
+def get_property_slots(property_id: int, date: str, db: Session = Depends(get_db)):
+    rows = db.execute(text("""
+        SELECT appointment_date, status
+        FROM appointments
+        WHERE property_id = :pid
+          AND appointment_date LIKE :dt_prefix
+          AND status IN ('beklemede', 'onaylandi')
+    """), {"pid": property_id, "dt_prefix": f"{date}%"}).fetchall()
+
+    booked_times = set()
+    for r in rows:
+        parts = str(r.appointment_date).split(" ")
+        if len(parts) >= 2:
+            booked_times.add(parts[1][:2] + ":00")
+
+    all_hours = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"]
+    slots = [{"time": h, "available": h not in booked_times} for h in all_hours]
+    return JSONResponse({"date": date, "slots": slots})
+
+
+@app.get("/property/{property_id}")
+def property_detail(property_id: int, request: Request, db: Session = Depends(get_db)):
+    current_user = get_current_user(request, db)
+    prop = db.execute(text("""
+        SELECT p.*, u.full_name AS agent_name, u.phone AS agent_phone,
+               ST_Y(p.location::geometry) AS lat,
+               ST_X(p.location::geometry) AS lng
+        FROM properties p
+        JOIN users u ON p.user_id = u.id
+        WHERE p.id = :pid
+    """), {"pid": property_id}).fetchone()
+
+    if not prop:
+        return RedirectResponse(url="/", status_code=303)
+
+    photos = db.execute(text("""
+        SELECT url, is_cover FROM property_media
+        WHERE property_id = :pid AND media_type = 'photo'
+        ORDER BY is_cover DESC, sort_order ASC, id ASC
+    """), {"pid": property_id}).fetchall()
+
+    return templates.TemplateResponse(
+        request=request,
+        name="details.html",
+        context={
+            "property": prop,
+            "photos": photos,
+            "current_user": current_user,
+            "success": request.query_params.get("randevu") == "ok"
+        }
+    )
+
+
+@app.post("/property/{property_id}/appointment")
+def create_appointment(
+    property_id: int,
+    request: Request,
+    full_name: str = Form(...),
+    phone: str = Form(...),
+    appointment_date: str = Form(...),
+    appointment_time: str = Form(...),
+    notes: Optional[str] = Form(None),
+    db: Session = Depends(get_db)
+):
+    current_user = get_current_user(request, db)
+    prop = db.execute(
+        text("SELECT user_id FROM properties WHERE id = :pid"),
+        {"pid": property_id}
+    ).fetchone()
+
+    if not prop:
+        return RedirectResponse(url="/", status_code=303)
+
+    buyer_id = current_user.id if current_user else prop.user_id
+    full_dt = f"{appointment_date} {appointment_time}"
+    combined_note = f"Ad Soyad: {full_name.strip()} | Tel: {phone.strip()}"
+    if notes and notes.strip():
+        combined_note += f" | Not: {notes.strip()}"
+
+    db.execute(text("""
+        INSERT INTO appointments (property_id, buyer_id, seller_id, appointment_date, status, buyer_note)
+        VALUES (:pid, :bid, :sid, :adate, 'beklemede', :bnote)
+    """), {
+        "pid": property_id,
+        "bid": buyer_id,
+        "sid": prop.user_id,
+        "adate": full_dt,
+        "bnote": combined_note
+    })
     db.commit()
+    return RedirectResponse(url=f"/property/{property_id}?randevu=ok", status_code=303)
+
+@app.post("/admin/appointments/{appointment_id}/status")
+def update_appointment_status(
+    appointment_id: int,
+    request: Request,
+    status: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    current_user = get_current_user(request, db)
+    if not current_user or current_user.role != "admin":
+        return RedirectResponse(url="/login", status_code=303)
+    if status in ("onaylandi", "reddedildi", "beklemede"):
+        db.execute(
+            text("UPDATE appointments SET status = :st WHERE id = :aid"),
+            {"st": status, "aid": appointment_id}
+        )
+        db.commit()
     return RedirectResponse(url="/admin", status_code=303)
