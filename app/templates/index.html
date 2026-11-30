@@ -11,14 +11,25 @@
 <body class="bg-gray-50 text-gray-800 h-screen flex flex-col">
 
     <!-- Üst Menü -->
+<!-- Üst Menü -->
     <header class="bg-white shadow-sm border-b px-6 py-3 flex justify-between items-center z-10">
         <div class="flex items-center space-x-2">
             <a href="/" class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-lg text-lg">EmlakPro</a>
             <span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-medium">EIDS Doğrulamalı</span>
         </div>
-        <div class="space-x-4 text-sm font-medium">
+        <div class="flex items-center space-x-4 text-sm font-medium">
             <a href="/" class="text-indigo-600 font-bold">Harita & İlanlar</a>
-            <a href="/admin" class="text-gray-600 hover:text-indigo-600">Admin / Ofis Paneli</a>
+            {% if current_user %}
+                <a href="/admin" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-lg font-semibold">
+                    {{ current_user.company_name }} (Panel)
+                </a>
+                <a href="/logout" class="text-red-600 hover:text-red-700 font-semibold">Çıkış Yap</a>
+            {% else %}
+                <a href="/login" class="text-gray-700 hover:text-indigo-600 font-semibold">Giriş Yap</a>
+                <a href="/register" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-semibold">
+                    Ofis Kaydı
+                </a>
+            {% endif %}
         </div>
     </header>
 

@@ -1,19 +1,36 @@
+import os
 import json
 from typing import Optional
 from fastapi import FastAPI, Depends, Request, Form, File, UploadFile, Query
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from app.database import get_db
 from app.services.valuation import calculate_property_score
 
-app = FastAPI(title="Yeni Nesil Emlak Platformu")
+app = FastAPI()
+app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", "emlakpro-izmir-gizli-anahtar-2026"))
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
-@app.get("/")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def get_current_user(request: Request, db: Session):
+    user_id = request.session.get("user_id")
+    if not user_id:
+        return None
+    return db.execute(
+        text("SELECT id, full_name, company_name, email, role FROM users WHERE id = :id"),
+        {"id": user_id}
+    ).fetchone()
+
 @app.get("/")
 def home(
+
     request: Request,
     q: Optional[str] = Query(None),
     neighborhood_id: Optional[str] = Query(None),
@@ -23,6 +40,7 @@ def home(
     max_price: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):
+    current_user = get_current_user(request, db)
     conditions = ["p.status = 'aktif'"]
     params = {}
 
@@ -141,6 +159,76 @@ def home(
     )
 # --- ADMİN VE OFİS PANELİ ROTALARI ---
 
+@app.get("/login")
+def login_page(request: Request):
+    if request.session.get("user_id"):
+        return RedirectResponse(url="/admin", status_code=303)
+    return templates.TemplateResponse(request=request, name="login.html", context={"error": None})
+
+@app.post("/login")
+def login_submit(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    user = db.execute(
+        text("SELECT id, full_name, company_name, email, password_hash, role FROM users WHERE email = :email"),
+        {"email": email.strip().lower()}
+    ).fetchone()
+
+    if not user or not user.password_hash or not pwd_context.verify(password, user.password_hash):
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"error": "E-posta adresi veya şifre hatalı."}
+        )
+
+    request.session["user_id"] = user.id
+    request.session["role"] = user.role
+    return RedirectResponse(url="/admin", status_code=303)
+
+@app.get("/register")
+def register_page(request: Request):
+    if request.session.get("user_id"):
+        return RedirectResponse(url="/admin", status_code=303)
+    return templates.TemplateResponse(request=request, name="register.html", context={"error": None})
+
+@app.post("/register")
+def register_submit(
+    request: Request,
+    company_name: str = Form(...),
+    full_name: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    clean_email = email.strip().lower()
+    existing = db.execute(text("SELECT id FROM users WHERE email = :email"), {"email": clean_email}).fetchone()
+    if existing:
+        return templates.TemplateResponse(
+            request=request,
+            name="register.html",
+            context={"error": "Bu e-posta adresi zaten kayıtlı."}
+        )
+
+    hashed_pw = pwd_context.hash(password)
+    result = db.execute(text("""
+        INSERT INTO users (full_name, company_name, email, password_hash, role)
+        VALUES (:full_name, :company_name, :email, :password_hash, 'ofis')
+        RETURNING id
+    """), {
+        "full_name": full_name.strip(),
+        "company_name": company_name.strip(),
+        "email": clean_email,
+        "password_hash": hashed_pw
+    })
+    new_user_id = result.fetchone().id
+    db.commit()
+
+    request.session["user_id"] = new_user_id
+    request.session["role"] = "ofis"
+    return RedirectResponse(url="/admin", status_code=303)
+
+@app.get("/logout")
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse(url="/", status_code=303)
 @app.get("/admin")
 def admin_panel(request: Request, db: Session = Depends(get_db)):
     rows = db.execute(text("""
