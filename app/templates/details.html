@@ -123,41 +123,43 @@
         </div>
     </main>
 
+
+
 <script>
 document.addEventListener("DOMContentLoaded", function() {
     const dateInput = document.querySelector('input[name="appointment_date"]');
     const grid = document.getElementById("time_slots_grid");
     const hiddenTime = document.getElementById("selected_time_input");
-    const propId = "{{ property.id }}";
+    const propId = {{ property.id if property is defined and property.id is defined else 1 }};
 
     if (!dateInput || !grid) return;
 
     const today = new Date().toISOString().split("T")[0];
-    dateInput.min = today;
     if (!dateInput.value) dateInput.value = today;
 
     async function loadSlots(dateStr) {
         if (!dateStr) return;
         grid.innerHTML = '<span class="col-span-3 text-xs text-slate-400 py-2">Saatler kontrol ediliyor...</span>';
-        hiddenTime.value = "";
+        if (hiddenTime) hiddenTime.value = "";
         try {
-            const res = await fetch(`/api/properties/${propId}/slots?date=${dateStr}`);
+            const res = await fetch(`/api/properties/${propId}/slots?date=${encodeURIComponent(dateStr)}`);
+            if (!res.ok) throw new Error("HTTP " + res.status);
             const data = await res.json();
             grid.innerHTML = "";
-            data.slots.forEach(slot => {
+            (data.slots || []).forEach(slot => {
                 const btn = document.createElement("button");
                 btn.type = "button";
                 if (slot.available) {
                     btn.className = "py-2 px-2 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition text-center";
                     btn.innerHTML = `${slot.time} <span class="block text-[10px] font-normal">Boş</span>`;
+                    btn.dataset.avail = "1";
                     btn.onclick = () => {
                         document.querySelectorAll("#time_slots_grid button[data-avail='1']").forEach(b => {
                             b.className = "py-2 px-2 rounded-lg text-xs font-bold border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition text-center";
                         });
                         btn.className = "py-2 px-2 rounded-lg text-xs font-extrabold border-2 border-amber-500 bg-amber-400 text-slate-950 shadow-sm text-center";
-                        hiddenTime.value = slot.time;
+                        if (hiddenTime) hiddenTime.value = slot.time;
                     };
-                    btn.dataset.avail = "1";
                 } else {
                     btn.disabled = true;
                     btn.className = "py-2 px-2 rounded-lg text-xs font-bold border border-rose-200 bg-rose-100 text-rose-500 cursor-not-allowed opacity-75 text-center line-through";
@@ -165,8 +167,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
                 grid.appendChild(btn);
             });
-        } catch (e) {
-            grid.innerHTML = '<span class="col-span-3 text-xs text-rose-500">Saatler yüklenemedi.</span>';
+        } catch (err) {
+            console.error("Slot hatasi:", err);
+            grid.innerHTML = `<span class="col-span-3 text-xs text-rose-500">Saatler yüklenemedi (${err.message}).</span>`;
         }
     }
 
@@ -174,6 +177,5 @@ document.addEventListener("DOMContentLoaded", function() {
     loadSlots(dateInput.value);
 });
 </script>
-
 </body>
 </html>

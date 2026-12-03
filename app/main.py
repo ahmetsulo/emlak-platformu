@@ -347,7 +347,7 @@ def get_property_slots(property_id: int, date: str, db: Session = Depends(get_db
         SELECT appointment_date, status
         FROM appointments
         WHERE property_id = :pid
-          AND appointment_date LIKE :dt_prefix
+          AND CAST(appointment_date AS TEXT) LIKE :dt_prefix
           AND status IN ('beklemede', 'onaylandi')
     """), {"pid": property_id, "dt_prefix": f"{date}%"}).fetchall()
 
@@ -406,31 +406,33 @@ def create_appointment(
     notes: Optional[str] = Form(None),
     db: Session = Depends(get_db)
 ):
-    current_user = get_current_user(request, db)
-    prop = db.execute(
-        text("SELECT user_id FROM properties WHERE id = :pid"),
-        {"pid": property_id}
-    ).fetchone()
-
-    if not prop:
-        return RedirectResponse(url="/", status_code=303)
-
-    buyer_id = current_user.id if current_user else prop.user_id
-    full_dt = f"{appointment_date} {appointment_time}"
+    prop_row = db.execute(text("SELECT user_id FROM properties WHERE id = :pid"), {"pid": property_id}).fetchone()
+    seller_val = prop_row.user_id if prop_row and prop_row.user_id is not None else 1
+    current_u = None
+    try:
+        current_u = get_current_user(request, db)
+    except Exception:
+        current_u = None
+    buyer_val = current_u.id if current_u is not None else seller_val
+    full_dt = f"{appointment_date} {(appointment_time or '10:00')[:5]}:00"
     combined_note = f"Ad Soyad: {full_name.strip()} | Tel: {phone.strip()}"
     if notes and notes.strip():
         combined_note += f" | Not: {notes.strip()}"
 
+    existing = db.execute(text("""
+        SELECT id FROM appointments
+        WHERE property_id = :pid
+          AND CAST(appointment_date AS TEXT) LIKE :dt_match
+          AND status IN ('beklemede', 'onaylandi')
+    """), {"pid": property_id, "dt_match": f"{appointment_date} {(appointment_time or '10:00')[:2]}:%"}).fetchone()
+
+    if existing:
+        return RedirectResponse(url=f"/property/{property_id}?dolu=1", status_code=303)
+
     db.execute(text("""
         INSERT INTO appointments (property_id, buyer_id, seller_id, appointment_date, status, buyer_note)
-        VALUES (:pid, :bid, :sid, :adate, 'beklemede', :bnote)
-    """), {
-        "pid": property_id,
-        "bid": buyer_id,
-        "sid": prop.user_id,
-        "adate": full_dt,
-        "bnote": combined_note
-    })
+        VALUES (:pid, :bid, :sid, :dt, 'beklemede', :note)
+    """), {"pid": property_id, "bid": buyer_val, "sid": seller_val, "dt": full_dt, "note": combined_note})
     db.commit()
     return RedirectResponse(url=f"/property/{property_id}?randevu=ok", status_code=303)
 
