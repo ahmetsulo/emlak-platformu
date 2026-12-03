@@ -395,6 +395,25 @@ def property_detail(property_id: int, request: Request, db: Session = Depends(ge
     )
 
 
+
+@app.api_route("/admin/delete/{property_id}", methods=["GET", "POST"])
+def delete_property_admin(property_id: int, db: Session = Depends(get_db)):
+    for tbl in ["appointments", "property_photos", "photos", "favorites", "property_features"]:
+        try:
+            db.execute(text(f"DELETE FROM {tbl} WHERE property_id = :pid"), {"pid": property_id})
+            db.commit()
+        except Exception:
+            db.rollback()
+
+    try:
+        db.execute(text("DELETE FROM properties WHERE id = :pid"), {"pid": property_id})
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        print("[SILME HATASI]", e)
+
+    return RedirectResponse(url="/admin", status_code=303)
+
 @app.post("/property/{property_id}/appointment")
 def create_appointment(
     property_id: int,

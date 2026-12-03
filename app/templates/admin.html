@@ -3,22 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EmlakPro - Admin & Ofis Yönetim Paneli</title>
+    <title>Vendi Gayrimenkul - Y?netim Paneli</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 bg-gray-50 text-gray-800 min-h-screen flex flex-col">
 
     <!-- Üst Menü -->
     <header class="bg-white shadow-sm border-b px-6 py-3 flex justify-between items-center">
         <div class="flex items-center space-x-2">
-            <span class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-lg text-lg">EmlakPro</span>
+            <span class="bg-slate-900 text-white font-bold px-3 py-1 rounded-lg text-lg">EmlakPro</span>
             <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">Yönetim & Moderasyon</span>
         </div>
         <div class="space-x-4 text-sm font-medium">
-            <a href="/" class="text-gray-600 hover:text-indigo-600">← Harita & Vitrine Dön</a>
-            <a href="/admin" class="text-indigo-600 font-bold">Admin / Ofis Paneli</a>
+            <a href="/" class="text-gray-600 hover:text-slate-900">← Harita & Vitrine Dön</a>
+            <a href="/admin" class="text-slate-900 font-bold">Admin / Ofis Paneli</a>
         </div>
     </header>
 
@@ -91,7 +89,7 @@
                             </td>
                             <td class="py-4 px-5">
                                 {% if app.status == 'onaylandi' %}
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Onaylandı</span>
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-emerald-200">Onaylandı</span>
                                 {% elif app.status == 'reddedildi' %}
                                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">İptal Edildi</span>
                                 {% else %}
@@ -212,7 +210,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
                         İlanı Kaydet ve Onaya Gönder
                     </button>
                 </div>
@@ -250,10 +248,10 @@
                                 <div class="text-xs text-gray-500">{{ p.room_count }} • {{ p.net_sqm }} m² • {{ p.address_detail }}</div>
                             </td>
                             <td class="py-3 px-4 font-mono text-xs">{{ p.eids_tasinmaz_no or '-' }}</td>
-                            <td class="py-3 px-4 font-bold text-indigo-600">{{ "{:,.0f}".format(p.price).replace(",", ".") }} ₺</td>
+                            <td class="py-3 px-4 font-bold text-slate-900">{{ "{:,.0f}".format(p.price).replace(",", ".") }} ₺</td>
                             <td class="py-3 px-4">
                                 {% if p.status == 'aktif' %}
-                                    <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Yayında (Aktif)</span>
+                                    <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2.5 py-0.5 rounded-full">Yayında (Aktif)</span>
                                 {% elif p.status == 'onay_bekliyor' %}
                                     <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">⏳ Onay Bekliyor</span>
                                 {% else %}
@@ -361,7 +359,7 @@ document.addEventListener("DOMContentLoaded", function() {
                         <span class="text-xs font-extrabold">${h}</span>
                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">BOŞ</span>
                     </div>
-                    <div class="text-[11px] text-emerald-700">Randevuya müsait</div>
+                    <div class="text-[11px] text-amber-800">Randevuya müsait</div>
                 `;
             }
             grid.appendChild(card);
