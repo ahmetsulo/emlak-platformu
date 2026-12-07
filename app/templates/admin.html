@@ -3,271 +3,421 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vendi Gayrimenkul - Y?netim Paneli</title>
+    <title>VENDİ Gayrimenkul | Yönetim & Moderasyon Paneli</title>
     <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-50 text-slate-900 bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Üst Menü -->
-    <header class="bg-white shadow-sm border-b px-6 py-3 flex justify-between items-center">
-        <div class="flex items-center space-x-2">
-            <span class="bg-slate-900 text-white font-bold px-3 py-1 rounded-lg text-lg">EmlakPro</span>
-            <span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-medium">Yönetim & Moderasyon</span>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Montserrat', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                        logo: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        goldlight: {
+                            bg: '#faf7f0',
+                            surface: '#ffffff',
+                            card: '#fffdf9',
+                            border: '#e6d7b5',
+                            gold: '#b88934',
+                            goldDark: '#8c641e',
+                            ink: '#1e1b16',
+                            muted: '#6b6254',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .logo-gold-light {
+            background: linear-gradient(90deg, #8c641e 0%, #b88934 55%, #d4af6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #dfbe79 0%, #c29848 55%, #a3792e 100%);
+        }
+        .gold-btn:hover {
+            background: linear-gradient(135deg, #e8ca8b 0%, #cfa555 55%, #b08538 100%);
+        }
+    </style>
+</head>
+<body class="bg-goldlight-bg text-goldlight-ink min-h-screen flex flex-col selection:bg-amber-200/60">
+
+    <header class="bg-goldlight-surface border-b border-goldlight-border px-6 sm:px-10 py-3.5 flex flex-wrap justify-between items-center gap-4 sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-4">
+            <a href="/" class="group inline-flex flex-col select-none">
+                <div class="font-logo text-2xl sm:text-[26px] font-bold tracking-[0.08em] leading-none logo-gold-light">VENDİ</div>
+                <span class="font-logo text-[9px] font-semibold tracking-[0.26em] text-goldlight-goldDark mt-1 uppercase">GAYRİMENKUL</span>
+            </a>
+            <span class="text-[10px] tracking-[0.18em] uppercase bg-[#f5ebd2] border border-goldlight-border text-goldlight-goldDark px-3 py-1 rounded-full font-semibold">
+                Yönetim & Moderasyon
+            </span>
         </div>
-        <div class="space-x-4 text-sm font-medium">
-            <a href="/" class="text-gray-600 hover:text-slate-900">← Harita & Vitrine Dön</a>
-            <a href="/admin" class="text-slate-900 font-bold">Admin / Ofis Paneli</a>
+
+        <div class="flex items-center gap-4 sm:gap-6 text-xs tracking-[0.12em] uppercase font-semibold">
+            <a href="/" class="text-goldlight-muted hover:text-goldlight-goldDark transition-colors">Ana Sayfa</a>
+            <a href="/ilanlar" class="text-goldlight-muted hover:text-goldlight-goldDark transition-colors">Harita & İlanlar</a>
+            <a href="/admin" class="text-goldlight-goldDark border-b-2 border-goldlight-gold pb-0.5">Yönetim Paneli</a>
+            <a href="/logout" class="text-rose-700 hover:text-rose-800 transition-colors">Çıkış</a>
         </div>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto p-6 space-y-8">
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 mb-4">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div>
-                <h3 class="text-base font-extrabold text-slate-800">Günlük Randevu Takvimi (Dolu / Boş Çizelgesi)</h3>
-                <p class="text-xs text-slate-500">Tarih seçerek tüm ilanlardaki saatlik doluluk durumunu görebilirsiniz.</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <label class="text-xs font-bold text-slate-600">Tarih:</label>
-                <input type="date" id="admin_cal_date" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-800">
-            </div>
-        </div>
-        <div id="admin_cal_grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
-    </div>
-</section>
-
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 mb-10">
-    <div class="bg-white rounded-2xl shadow-lg border-2 border-amber-400 ring-4 ring-amber-400/15 overflow-hidden">
-        <div class="px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-amber-400/40 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center gap-3">
-                <span class="relative flex h-3 w-3">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-                </span>
+        <section class="bg-goldlight-surface rounded-2xl border border-goldlight-border p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                 <div>
-                    <h2 class="text-lg font-extrabold tracking-wide text-amber-400">Gelen Randevu Talepleri</h2>
-                    <p class="text-xs text-slate-300">Müşterilerin yerinde görme taleplerini buradan onaylayabilir veya iptal edebilirsiniz.</p>
+                    <h3 class="font-display text-base sm:text-lg text-goldlight-ink">
+                        Günlük Randevu Takvimi <span class="text-goldlight-goldDark">(Dolu / Boş Çizelgesi)</span>
+                    </h3>
+                    <p class="text-xs text-goldlight-muted mt-0.5">Tarih seçerek tüm ilanlardaki saatlik doluluk durumunu görebilirsiniz.</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <label class="text-xs tracking-wider uppercase font-semibold text-goldlight-muted">Tarih:</label>
+                    <input type="date" id="admin_cal_date" class="bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2 text-xs font-semibold text-goldlight-ink outline-none">
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                {% set pending_count = appointments | selectattr('status', 'equalto', 'beklemede') | list | length if appointments else 0 %}
-                {% if pending_count > 0 %}
-                <span class="text-xs font-bold bg-amber-500 text-slate-950 px-3 py-1 rounded-full shadow-sm">
-                    {{ pending_count }} Bekleyen Talep
-                </span>
-                {% endif %}
-                <span class="text-xs font-semibold bg-slate-700/80 text-slate-200 border border-slate-600 px-3 py-1 rounded-full">
-                    Toplam: {{ appointments|length if appointments else 0 }}
-                </span>
-            </div>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                    <tr class="bg-amber-50/70 border-b border-amber-200/80 text-slate-700 uppercase text-xs font-bold tracking-wider">
-                        <th class="py-3.5 px-5">İlan</th>
-                        <th class="py-3.5 px-5">Müşteri &amp; İletişim / Not</th>
-                        <th class="py-3.5 px-5">Randevu Tarihi</th>
-                        <th class="py-3.5 px-5">Durum</th>
-                        <th class="py-3.5 px-5 text-right">İşlem</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    {% if appointments and appointments|length > 0 %}
-                        {% for app in appointments %}
-                        <tr class="{% if app.status == 'beklemede' %}bg-amber-50/30 hover:bg-amber-50/70{% else %}hover:bg-slate-50{% endif %} transition-colors">
-                            <td class="py-4 px-5 font-bold text-slate-800">
-                                <a href="/property/{{ app.property_id }}" class="text-amber-600 hover:text-amber-700 hover:underline">{{ app.property_title }}</a>
-                            </td>
-                            <td class="py-4 px-5 text-slate-700 font-medium">{{ app.buyer_note }}</td>
-                            <td class="py-4 px-5">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 font-semibold text-xs border border-slate-200">
-                                    {{ app.appointment_date }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-5">
-                                {% if app.status == 'onaylandi' %}
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-emerald-200">Onaylandı</span>
-                                {% elif app.status == 'reddedildi' %}
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">İptal Edildi</span>
-                                {% else %}
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">Beklemede</span>
-                                {% endif %}
-                            </td>
-                            <td class="py-4 px-5 text-right space-x-1.5 whitespace-nowrap">
-                                <form action="/admin/appointments/{{ app.id }}/status" method="POST" class="inline">
-                                    <input type="hidden" name="status" value="onaylandi">
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">Onayla</button>
-                                </form>
-                                <form action="/admin/appointments/{{ app.id }}/status" method="POST" class="inline">
-                                    <input type="hidden" name="status" value="reddedildi">
-                                    <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition">İptal</button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="5" class="py-8 text-center text-slate-400 font-medium">Henüz randevu talebi bulunmuyor.</td>
-                        </tr>
+            <div id="admin_cal_grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5"></div>
+        </section>
+
+        <section class="bg-goldlight-surface rounded-2xl border border-goldlight-gold shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-[#f8efd9] border-b border-goldlight-border flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-display text-base sm:text-lg text-goldlight-ink">Gelen Randevu Talepleri</h2>
+                    <p class="text-xs text-goldlight-muted">Müşterilerin yerinde görme taleplerini buradan onaylayabilir veya iptal edebilirsiniz.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    {% set pending_count = appointments | selectattr('status', 'equalto', 'beklemede') | list | length if appointments else 0 %}
+                    {% if pending_count > 0 %}
+                    <span class="text-xs font-bold gold-btn text-[#1e190f] px-3 py-1 rounded-full">
+                        {{ pending_count }} Bekleyen Talep
+                    </span>
                     {% endif %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
+                    <span class="text-xs font-semibold bg-white text-goldlight-ink border border-goldlight-border px-3 py-1 rounded-full">
+                        Toplam: {{ appointments|length if appointments else 0 }}
+                    </span>
+                </div>
+            </div>
 
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-goldlight-bg border-b border-goldlight-border text-goldlight-goldDark uppercase text-[11px] font-bold tracking-[0.1em]">
+                            <th class="py-3.5 px-5">İlan</th>
+                            <th class="py-3.5 px-5">Müşteri &amp; İletişim / Not</th>
+                            <th class="py-3.5 px-5">Randevu Tarihi</th>
+                            <th class="py-3.5 px-5">Durum</th>
+                            <th class="py-3.5 px-5 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-goldlight-border/60">
+                        {% if appointments and appointments|length > 0 %}
+                            {% for app in appointments %}
+                            <tr class="{% if app.status == 'beklemede' %}bg-[#fff9eb]{% else %}hover:bg-goldlight-bg/60{% endif %} transition-colors">
+                                <td class="py-4 px-5 font-bold text-goldlight-ink">
+                                    <a href="/property/{{ app.property_id }}" class="text-goldlight-goldDark hover:underline">{{ app.property_title }}</a>
+                                </td>
+                                <td class="py-4 px-5 text-goldlight-ink text-xs">{{ app.buyer_note }}</td>
+                                <td class="py-4 px-5">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-goldlight-bg text-goldlight-ink font-medium text-xs border border-goldlight-border">
+                                        {{ app.appointment_date }}
+                                    </span>
+                                </td>
+                                <td class="py-4 px-5">
+                                    {% if app.status == 'onaylandi' %}
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Onaylandı</span>
+                                    {% elif app.status == 'reddedildi' %}
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">İptal Edildi</span>
+                                    {% else %}
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#f8efd9] text-goldlight-goldDark border border-goldlight-gold">Beklemede</span>
+                                    {% endif %}
+                                </td>
+                                <td class="py-4 px-5 text-right space-x-1.5 whitespace-nowrap">
+                                    <form action="/admin/appointments/{{ app.id }}/status" method="POST" class="inline">
+                                        <input type="hidden" name="status" value="onaylandi">
+                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">Onayla</button>
+                                    </form>
+                                    <form action="/admin/appointments/{{ app.id }}/status" method="POST" class="inline">
+                                        <input type="hidden" name="status" value="reddedildi">
+                                        <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">İptal</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="py-8 text-center text-goldlight-muted text-xs">Henüz randevu talebi bulunmuyor.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-        <!-- BÖLÜM 1: YENİ İLAN EKLEME FORMU (Emlak Ofisi Görünümü) -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 class="text-lg font-bold text-gray-900 mb-1">Yeni İlan Oluştur (Haritadan Konum Seçmeli)</h2>
-            <p class="text-xs text-gray-500 mb-4">Eklenen ilanlar EIDS doğrulaması için önce Admin Onay Kuyruğuna düşer.</p>
+        <section class="bg-goldlight-surface rounded-2xl border border-goldlight-border p-6 sm:p-8 shadow-sm">
+            <h2 class="font-display text-lg sm:text-xl text-goldlight-ink mb-1">
+                Yeni İlan Oluştur <span class="text-goldlight-goldDark">(Haritadan Konum Seçmeli)</span>
+            </h2>
+            <p class="text-xs text-goldlight-muted mb-6">Eklenen ilanlar EIDS doğrulaması için önce Admin Onay Kuyruğuna düşer.</p>
 
-            <form action="/admin/add-property" method="POST" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Sol: Form Alanları -->
+            <form action="/admin/add-property" method="POST" class="grid grid-cols-1 lg:grid-cols-2 gap-7">
                 <div class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">İlan Başlığı *</label>
-                        <input type="text" name="title" required placeholder="Örn: Bostanlı Sahil Yakını Sıfır 3+1"
-                               class="w-full border rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">İlan Başlığı *</label>
+                        <input type="text" name="title" required placeholder="Örn: Güzelyurt Mahallesi Havuzlu Müstakil 4+1"
+                               class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Fiyat (₺) *</label>
-                            <input type="number" name="price" required placeholder="6500000"
-                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">1. İlan Durumu *</label>
+                            <select id="listing_type_select" name="listing_type" onchange="syncPriceField()"
+                                    class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm font-semibold text-goldlight-ink outline-none">
+                                <option value="satilik" selected>Satılık</option>
+                                <option value="kiralik">Kiralık</option>
+                            </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Tahmini Aylık Kira (₺)</label>
-                            <input type="number" name="estimated_monthly_rent" placeholder="32000"
-                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Emlak Tipi *</label>
+                            <select name="property_type" class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm text-goldlight-ink outline-none">
+                                <option value="daire">Daire</option>
+                                <option value="villa">Villa</option>
+                                <option value="arsa">Arsa</option>
+                                <option value="is_yeri">İş Yeri</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Mahalle *</label>
+                            <select name="neighborhood_id" class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm text-goldlight-ink outline-none">
+                                {% for n in neighborhoods %}
+                                    <option value="{{ n.id }}">{{ n.district }} / {{ n.neighborhood }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div id="price_field_wrapper">
+                            <label id="price_field_label" for="main_price_input"
+                                   class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">
+                                2. Satılık Fiyatı (₺) *
+                            </label>
+                            <input type="number" id="main_price_input" name="price" required min="1" step="any"
+                                   placeholder="Örn: 6500000"
+                                   class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
+                        </div>
+                        <div id="rent_helper_wrapper">
+                            <label for="rent_helper_input"
+                                   class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">
+                                Tahmini Aylık Kira (₺) <span class="normal-case font-normal">(Opsiyonel)</span>
+                            </label>
+                            <input type="number" id="rent_helper_input" name="estimated_monthly_rent" min="0" step="any"
+                                   placeholder="Örn: 32000"
+                                   class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Brüt m² *</label>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Brüt m² *</label>
                             <input type="number" name="gross_sqm" required placeholder="135"
-                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                                   class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Net m² *</label>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Net m² *</label>
                             <input type="number" name="net_sqm" required placeholder="120"
-                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                                   class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Oda Sayısı *</label>
-                            <select name="room_count" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Oda Sayısı</label>
+                            <select name="room_count" class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm text-goldlight-ink outline-none">
+                                <option value="Belirtilmedi">Arsa / İş Yeri</option>
                                 <option value="1+1">1+1</option>
                                 <option value="2+1">2+1</option>
                                 <option value="3+1" selected>3+1</option>
                                 <option value="4+1">4+1</option>
+                                <option value="5+1">5+1</option>
+                                <option value="6+1">6+1</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Bina Yaşı *</label>
-                            <input type="number" name="building_age" required value="3"
-                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Kat Bilgisi</label>
+                            <select name="floor_location" class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm text-goldlight-ink outline-none">
+                                <option value="">Seçiniz</option>
+                                <option value="Zemin Kat">Zemin Kat</option>
+                                <option value="Giriş Katı">Giriş Katı</option>
+                                <option value="1. Kat">1. Kat</option>
+                                <option value="2. Kat">2. Kat</option>
+                                <option value="3. Kat">3. Kat</option>
+                                <option value="4. Kat">4. Kat</option>
+                                <option value="5+ Kat">5+ Kat</option>
+                                <option value="Müstakil">Müstakil</option>
+                            </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">Deprem Yönetmeliği</label>
-                            <select name="earthquake_regulation" class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Isıtma Tipi</label>
+                            <select name="heating_type" class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm text-goldlight-ink outline-none">
+                                <option value="">Seçiniz</option>
+                                <option value="Kombi (Doğalgaz)">Kombi (Doğalgaz)</option>
+                                <option value="Merkezi Sistem">Merkezi Sistem</option>
+                                <option value="Klima">Klima</option>
+                                <option value="Yerden Isıtma">Yerden Isıtma</option>
+                                <option value="Soba">Soba</option>
+                                <option value="Yok">Yok</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end pb-1">
+                            <label class="inline-flex items-center gap-2 bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2.5 text-xs font-semibold text-goldlight-ink cursor-pointer w-full">
+                                <input type="checkbox" name="has_balcony" value="1" class="rounded border-goldlight-gold text-goldlight-goldDark">
+                                <span>Balkon Var</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Bina Yaşı *</label>
+                            <input type="number" name="building_age" required value="3"
+                                   class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Deprem Yönetmeliği</label>
+                            <select name="earthquake_regulation" class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3 py-2.5 text-sm text-goldlight-ink outline-none">
                                 <option value="2018_sonrasi">2018 Sonrası</option>
                                 <option value="2000_2018">2000 - 2018 Arası</option>
                                 <option value="1999_oncesi">1999 Öncesi</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 mb-1">EIDS Taşınmaz No *</label>
-                            <input type="text" name="eids_tasinmaz_no" required placeholder="TR-35-000111"
-                                   class="w-full border rounded-lg px-3 py-2 text-sm">
+                            <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">EIDS Taşınmaz No *</label>
+                            <input type="text" name="eids_tasinmaz_no" required placeholder="TR-45-000111"
+                                   class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">Açık Adres Detayı *</label>
-                        <input type="text" name="address_detail" required placeholder="Örn: Bestekar Sadi Hoşses Sk. No:12 Bostanlı"
-                               class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Açık Adres Detayı *</label>
+                        <input type="text" name="address_detail" required placeholder="Örn: 75. Yıl Mah. Atatürk Cad. No:45 Yunusemre / Manisa"
+                               class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2.5 text-sm text-goldlight-ink outline-none">
                     </div>
 
-                    <!-- Gizli veya Salt Okunur Koordinat Alanları -->
-                    <div class="grid grid-cols-2 gap-3 bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                    <div class="grid grid-cols-2 gap-3 bg-[#f8efd9] p-3.5 rounded-xl border border-goldlight-border">
                         <div>
-                            <label class="block text-[11px] font-bold text-indigo-900">Enlem (Latitude)</label>
-                            <input type="text" id="lat" name="lat" readonly required value="38.4545"
-                                   class="w-full bg-white border rounded px-2 py-1 text-xs text-gray-700">
+                            <label class="block text-[10px] tracking-[0.14em] uppercase font-bold text-goldlight-goldDark mb-1">Enlem (Latitude)</label>
+                            <input type="text" id="lat" name="lat" required value="38.619100"
+                                   class="w-full bg-white border border-goldlight-border rounded-lg px-2.5 py-1.5 text-xs text-goldlight-ink">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-indigo-900">Boylam (Longitude)</label>
-                            <input type="text" id="lng" name="lng" readonly required value="27.0980"
-                                   class="w-full bg-white border rounded px-2 py-1 text-xs text-gray-700">
+                            <label class="block text-[10px] tracking-[0.14em] uppercase font-bold text-goldlight-goldDark mb-1">Boylam (Longitude)</label>
+                            <input type="text" id="lng" name="lng" required value="27.428900"
+                                   class="w-full bg-white border border-goldlight-border rounded-lg px-2.5 py-1.5 text-xs text-goldlight-ink">
                         </div>
                     </div>
 
-                    <button type="submit" class="w-full bg-slate-900 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                    <button type="submit" class="w-full gold-btn text-[#1e190f] font-bold text-xs tracking-[0.16em] uppercase py-3.5 rounded-xl shadow-sm transition">
                         İlanı Kaydet ve Onaya Gönder
                     </button>
                 </div>
 
-                <!-- Sağ: Konum Seçme Haritası -->
                 <div class="flex flex-col">
-                    <span class="text-xs font-semibold text-gray-700 mb-1">📍 Evin konumunu seçmek için haritaya tıklayın:</span>
-                    <div id="picker-map" class="w-full h-80 lg:h-full rounded-xl border border-gray-300 z-0"></div>
+                    <span class="text-xs font-semibold text-goldlight-goldDark mb-2">Konumu seçmek için haritaya tıklayın veya pini sürükleyin:</span>
+                    <div id="picker-map" class="w-full h-80 lg:h-full min-h-[340px] rounded-xl border border-goldlight-border z-0"></div>
                 </div>
             </form>
         </section>
 
-        <!-- BÖLÜM 2: ADMİN MODERASYON & ONAY KUYRUĞU -->
-        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">Admin Moderasyon Kuyruğu & Tüm İlanlar</h2>
-            
+        <section class="bg-goldlight-surface rounded-2xl border border-goldlight-border p-6 shadow-sm">
+            <h2 class="font-display text-lg sm:text-xl text-goldlight-ink mb-4">
+                Admin Moderasyon Kuyruğu & <span class="text-goldlight-goldDark">Tüm İlanlar</span>
+            </h2>
+
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
-                        <tr class="border-b bg-gray-50 text-xs text-gray-600 uppercase">
-                            <th class="py-3 px-4">ID</th>
-                            <th class="py-3 px-4">İlan Başlığı</th>
-                            <th class="py-3 px-4">EIDS No</th>
-                            <th class="py-3 px-4">Fiyat</th>
-                            <th class="py-3 px-4">Durum</th>
-                            <th class="py-3 px-4 text-right">İşlem</th>
+                        <tr class="border-b border-goldlight-border bg-goldlight-bg text-[11px] text-goldlight-goldDark uppercase tracking-[0.1em]">
+                            <th class="py-3.5 px-4">ID</th>
+                            <th class="py-3.5 px-4">İlan Başlığı</th>
+                            <th class="py-3.5 px-4">EIDS No</th>
+                            <th class="py-3.5 px-4">Fiyat</th>
+                            <th class="py-3.5 px-4">Durum</th>
+                            <th class="py-3.5 px-4 text-right">İşlem</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y">
+                    <tbody class="divide-y divide-goldlight-border/60">
                         {% for p in all_properties %}
-                        <tr class="hover:bg-gray-50">
-                            <td class="py-3 px-4 font-medium">#{{ p.id }}</td>
-                            <td class="py-3 px-4">
-                                <div class="font-semibold text-gray-900">{{ p.title }}</div>
-                                <div class="text-xs text-gray-500">{{ p.room_count }} • {{ p.net_sqm }} m² • {{ p.address_detail }}</div>
+                        <tr class="hover:bg-goldlight-bg/60 transition-colors">
+                            <td class="py-3.5 px-4 font-medium text-goldlight-muted">#{{ p.id }}</td>
+                            <td class="py-3.5 px-4">
+                                <div class="font-bold text-goldlight-ink">{{ p.title }}</div>
+                                <div class="text-xs text-goldlight-muted">
+                                    {{ 'Kiralık' if p.listing_type == 'kiralik' else 'Satılık' }} • {{ p.room_count }} • {{ p.net_sqm }} m² • {{ p.address_detail }}
+                                </div>
                             </td>
-                            <td class="py-3 px-4 font-mono text-xs">{{ p.eids_tasinmaz_no or '-' }}</td>
-                            <td class="py-3 px-4 font-bold text-slate-900">{{ "{:,.0f}".format(p.price).replace(",", ".") }} ₺</td>
-                            <td class="py-3 px-4">
+                            <td class="py-3.5 px-4 font-mono text-xs text-goldlight-ink">{{ p.eids_tasinmaz_no or '-' }}</td>
+                            <td class="py-3.5 px-4 font-bold text-goldlight-goldDark">
+                                {{ "{:,.0f}".format(p.price).replace(",", ".") }} ₺{% if p.listing_type == 'kiralik' %}<span class="text-xs font-semibold">/Ay</span>{% endif %}
+                            </td>
+                            <td class="py-3.5 px-4">
                                 {% if p.status == 'aktif' %}
-                                    <span class="bg-amber-100 text-amber-900 text-xs font-semibold px-2.5 py-0.5 rounded-full">Yayında (Aktif)</span>
+                                    <span class="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Yayında (Aktif)</span>
                                 {% elif p.status == 'onay_bekliyor' %}
-                                    <span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">⏳ Onay Bekliyor</span>
+                                    <span class="bg-[#f8efd9] border border-goldlight-gold text-goldlight-goldDark text-xs font-semibold px-2.5 py-0.5 rounded-full">Onay Bekliyor</span>
                                 {% else %}
-                                    <span class="bg-gray-200 text-gray-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">{{ p.status }}</span>
+                                    <span class="bg-stone-100 text-stone-700 text-xs font-semibold px-2.5 py-0.5 rounded-full">{{ p.status }}</span>
                                 {% endif %}
                             </td>
-                            <td class="py-3 px-4 text-right space-x-2">
+                            <td class="py-3.5 px-4 text-right space-x-2 whitespace-nowrap">
                                 {% if p.status == 'onay_bekliyor' %}
                                 <form action="/admin/approve/{{ p.id }}" method="POST" class="inline">
-                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
-                                        ✓ Onayla & Yayınla
+                                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                                        Onayla & Yayınla
                                     </button>
                                 </form>
                                 {% endif %}
+
+                                {% if is_admin %}
+                                <button type="button"
+                                        onclick='openEditModal({{ {
+                                            "id": p.id,
+                                            "title": p.title,
+                                            "price": (p.price | float) if p.price is not none else None,
+                                            "estimated_monthly_rent": (p.estimated_monthly_rent | float) if p.estimated_monthly_rent is not none else None,
+                                            "gross_sqm": p.gross_sqm,
+                                            "net_sqm": p.net_sqm,
+                                            "room_count": p.room_count,
+                                            "building_age": p.building_age,
+                                            "earthquake_regulation": p.earthquake_regulation,
+                                            "listing_type": p.listing_type,
+                                            "property_type": p.property_type,
+                                            "neighborhood_id": p.neighborhood_id,
+                                            "floor_location": p.floor_location,
+                                            "heating_type": p.heating_type,
+                                            "has_balcony": p.has_balcony,
+                                            "eids_tasinmaz_no": p.eids_tasinmaz_no,
+                                            "address_detail": p.address_detail,
+                                            "lat": (p.lat | float) if p.lat is not none else None,
+                                            "lng": (p.lng | float) if p.lng is not none else None
+                                        } | tojson }})'
+                                        class="bg-[#f8efd9] hover:bg-[#f2e3be] border border-goldlight-gold text-goldlight-goldDark text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+                                    Düzenle
+                                </button>
+                                {% endif %}
+
                                 <form action="/admin/delete/{{ p.id }}" method="POST" class="inline">
-                                    <button type="submit" class="bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+                                    <button type="submit" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
                                         Sil
                                     </button>
                                 </form>
@@ -279,97 +429,343 @@
             </div>
         </section>
 
-    
-
-
-</main>
+    </main>
 
     <script>
-        const pickerMap = L.map('picker-map').setView([38.4545, 27.0980], 15);
+        const pickerMap = L.map('picker-map').setView([38.6191, 27.4289], 14);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap'
         }).addTo(pickerMap);
 
-        let marker = L.marker([38.4545, 27.0980], {draggable: true}).addTo(pickerMap);
+        let marker = L.marker([38.6191, 27.4289], {draggable: true}).addTo(pickerMap);
 
         function updateCoords(lat, lng) {
             document.getElementById('lat').value = lat.toFixed(6);
             document.getElementById('lng').value = lng.toFixed(6);
         }
 
-        // Haritaya tıklandığında pini taşı ve koordinatları güncelle
         pickerMap.on('click', function(e) {
             marker.setLatLng(e.latlng);
             updateCoords(e.latlng.lat, e.latlng.lng);
         });
 
-        // Pin sürüklendiğinde koordinatları güncelle
         marker.on('dragend', function(e) {
             const pos = marker.getLatLng();
             updateCoords(pos.lat, pos.lng);
         });
     </script>
 
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    const allAppts = [
-        {% if appointments %}
-            {% for a in appointments %}
-                {% if a.status in ['beklemede', 'onaylandi'] %}
-                {
-                    date: "{{ a.appointment_date }}".split(" ")[0],
-                    time: (("{{ a.appointment_date }}".split(" ")[1] || "").slice(0, 2) + ":00"),
-                    title: {{ a.property_title | tojson }},
-                    note: {{ a.buyer_note | tojson }},
-                    status: "{{ a.status }}"
-                },
-                {% endif %}
-            {% endfor %}
-        {% endif %}
-    ];
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const allAppts = [
+            {% if appointments %}
+                {% for a in appointments %}
+                    {% if a.status in ['beklemede', 'onaylandi'] %}
+                    {
+                        date: "{{ a.appointment_date }}".split(" ")[0],
+                        time: (("{{ a.appointment_date }}".split(" ")[1] || "").slice(0, 2) + ":00"),
+                        title: {{ a.property_title | tojson }},
+                        note: {{ a.buyer_note | tojson }},
+                        status: "{{ a.status }}"
+                    },
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        ];
 
-    const datePicker = document.getElementById("admin_cal_date");
-    const grid = document.getElementById("admin_cal_grid");
-    if (!datePicker || !grid) return;
+        const datePicker = document.getElementById("admin_cal_date");
+        const grid = document.getElementById("admin_cal_grid");
+        if (!datePicker || !grid) return;
 
-    const defaultDate = allAppts.length > 0 ? allAppts[0].date : new Date().toISOString().split("T")[0];
-    datePicker.value = defaultDate;
+        const defaultDate = allAppts.length > 0 ? allAppts[0].date : new Date().toISOString().split("T")[0];
+        datePicker.value = defaultDate;
 
-    const hours = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
+        const hours = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
 
-    function renderAdminCal(selectedDate) {
-        grid.innerHTML = "";
-        hours.forEach(h => {
-            const matches = allAppts.filter(x => x.date === selectedDate && x.time === h);
-            const card = document.createElement("div");
-            if (matches.length > 0) {
-                card.className = "p-2.5 rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-900";
-                card.innerHTML = `
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-xs font-extrabold">${h}</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">DOLU</span>
-                    </div>
-                    <div class="text-[11px] font-bold truncate" title="${matches[0].title}">${matches[0].title}</div>
-                    <div class="text-[10px] text-rose-700 truncate" title="${matches[0].note}">${matches[0].note}</div>
-                `;
-            } else {
-                card.className = "p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-900";
-                card.innerHTML = `
-                    <div class="flex justify-between items-center mb-1">
-                        <span class="text-xs font-extrabold">${h}</span>
-                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">BOŞ</span>
-                    </div>
-                    <div class="text-[11px] text-amber-800">Randevuya müsait</div>
-                `;
-            }
-            grid.appendChild(card);
-        });
+        function renderAdminCal(selectedDate) {
+            grid.innerHTML = "";
+            hours.forEach(h => {
+                const matches = allAppts.filter(x => x.date === selectedDate && x.time === h);
+                const card = document.createElement("div");
+                if (matches.length > 0) {
+                    card.className = "p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-900";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold">${h}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">DOLU</span>
+                        </div>
+                        <div class="text-[11px] font-bold truncate" title="${matches[0].title}">${matches[0].title}</div>
+                        <div class="text-[10px] text-rose-700 truncate" title="${matches[0].note}">${matches[0].note}</div>
+                    `;
+                } else {
+                    card.className = "p-3 rounded-xl border border-goldlight-border bg-goldlight-bg text-goldlight-ink";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-goldlight-goldDark">${h}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">BOŞ</span>
+                        </div>
+                        <div class="text-[11px] text-goldlight-muted">Randevuya müsait</div>
+                    `;
+                }
+                grid.appendChild(card);
+            });
+        }
+
+        datePicker.addEventListener("change", (e) => renderAdminCal(e.target.value));
+        renderAdminCal(datePicker.value);
+    });
+    </script>
+
+    <script>
+    function syncPriceField() {
+        const typeSelect = document.getElementById("listing_type_select");
+        const priceLabel = document.getElementById("price_field_label");
+        const priceInput = document.getElementById("main_price_input");
+        const rentWrapper = document.getElementById("rent_helper_wrapper");
+        const rentInput = document.getElementById("rent_helper_input");
+
+        if (!typeSelect || !priceLabel || !priceInput) return;
+
+        if (typeSelect.value === "kiralik") {
+            priceLabel.textContent = "2. Kiralık Fiyatı (₺ / Ay) *";
+            priceInput.placeholder = "Örn: 28000";
+            if (rentWrapper) rentWrapper.classList.add("hidden");
+            if (rentInput) rentInput.value = priceInput.value || "";
+        } else {
+            priceLabel.textContent = "2. Satılık Fiyatı (₺) *";
+            priceInput.placeholder = "Örn: 6500000";
+            if (rentWrapper) rentWrapper.classList.remove("hidden");
+        }
     }
 
-    datePicker.addEventListener("change", (e) => renderAdminCal(e.target.value));
-    renderAdminCal(datePicker.value);
-});
-</script>
+    document.addEventListener("DOMContentLoaded", function() {
+        syncPriceField();
+        const priceInput = document.getElementById("main_price_input");
+        const typeSelect = document.getElementById("listing_type_select");
+        const rentInput = document.getElementById("rent_helper_input");
+        if (priceInput && typeSelect && rentInput) {
+            priceInput.addEventListener("input", function() {
+                if (typeSelect.value === "kiralik") {
+                    rentInput.value = priceInput.value;
+                }
+            });
+        }
+    });
+    </script>
+
+    {% if is_admin %}
+    <div id="editPropertyModal" class="fixed inset-0 z-50 hidden bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-goldlight-surface border border-goldlight-gold rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl my-8">
+            <div class="flex items-center justify-between border-b border-goldlight-border pb-3.5 mb-5">
+                <div>
+                    <span class="text-[10px] tracking-[0.2em] uppercase font-bold text-goldlight-goldDark">YÖNETİCİ İLAN DÜZENLEME</span>
+                    <h3 id="edit_modal_title" class="font-display text-lg text-goldlight-ink">İlanı Düzenle</h3>
+                </div>
+                <button type="button" onclick="closeEditModal()" class="text-goldlight-muted hover:text-goldlight-ink text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <form id="editPropertyForm" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">İlan Başlığı *</label>
+                    <input type="text" id="edit_title" name="title" required
+                           class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">İlan Durumu *</label>
+                        <select id="edit_listing_type" name="listing_type"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            <option value="satilik">Satılık</option>
+                            <option value="kiralik">Kiralık</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Emlak Tipi *</label>
+                        <select id="edit_property_type" name="property_type"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            <option value="daire">Daire</option>
+                            <option value="villa">Villa</option>
+                            <option value="arsa">Arsa</option>
+                            <option value="is_yeri">İş Yeri</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Mahalle *</label>
+                        <select id="edit_neighborhood_id" name="neighborhood_id"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            {% for n in neighborhoods %}
+                                <option value="{{ n.id }}">{{ n.district }} / {{ n.neighborhood }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Fiyat (₺) *</label>
+                        <input type="number" id="edit_price" name="price" required step="any"
+                               class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Tahmini Aylık Kira (₺)</label>
+                        <input type="number" id="edit_estimated_monthly_rent" name="estimated_monthly_rent" step="any"
+                               class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Brüt m² *</label>
+                        <input type="number" id="edit_gross_sqm" name="gross_sqm" required
+                               class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Net m² *</label>
+                        <input type="number" id="edit_net_sqm" name="net_sqm" required
+                               class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Oda Sayısı</label>
+                        <select id="edit_room_count" name="room_count"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            <option value="Belirtilmedi">Arsa / İş Yeri</option>
+                            <option value="1+1">1+1</option>
+                            <option value="2+1">2+1</option>
+                            <option value="3+1">3+1</option>
+                            <option value="4+1">4+1</option>
+                            <option value="5+1">5+1</option>
+                            <option value="6+1">6+1</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Kat Bilgisi</label>
+                        <select id="edit_floor_location" name="floor_location"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            <option value="">Seçiniz</option>
+                            <option value="Zemin Kat">Zemin Kat</option>
+                            <option value="Giriş Katı">Giriş Katı</option>
+                            <option value="1. Kat">1. Kat</option>
+                            <option value="2. Kat">2. Kat</option>
+                            <option value="3. Kat">3. Kat</option>
+                            <option value="4. Kat">4. Kat</option>
+                            <option value="5+ Kat">5+ Kat</option>
+                            <option value="Müstakil">Müstakil</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Isıtma Tipi</label>
+                        <select id="edit_heating_type" name="heating_type"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            <option value="">Seçiniz</option>
+                            <option value="Kombi (Doğalgaz)">Kombi (Doğalgaz)</option>
+                            <option value="Merkezi Sistem">Merkezi Sistem</option>
+                            <option value="Klima">Klima</option>
+                            <option value="Yerden Isıtma">Yerden Isıtma</option>
+                            <option value="Soba">Soba</option>
+                            <option value="Yok">Yok</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end pb-1">
+                        <label class="inline-flex items-center gap-2 bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-xs font-semibold text-goldlight-ink cursor-pointer w-full">
+                            <input type="checkbox" id="edit_has_balcony" name="has_balcony" value="1">
+                            <span>Balkon Var</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Bina Yaşı *</label>
+                        <input type="number" id="edit_building_age" name="building_age" required
+                               class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Deprem Yönetmeliği</label>
+                        <select id="edit_earthquake_regulation" name="earthquake_regulation"
+                                class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3 py-2 text-sm text-goldlight-ink outline-none">
+                            <option value="2018_sonrasi">2018 Sonrası</option>
+                            <option value="2000_2018">2000 - 2018 Arası</option>
+                            <option value="1999_oncesi">1999 Öncesi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">EIDS Taşınmaz No *</label>
+                        <input type="text" id="edit_eids_tasinmaz_no" name="eids_tasinmaz_no" required
+                               class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1">Açık Adres Detayı *</label>
+                    <input type="text" id="edit_address_detail" name="address_detail" required
+                           class="w-full bg-goldlight-bg border border-goldlight-border rounded-xl px-3.5 py-2 text-sm text-goldlight-ink outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[10px] tracking-[0.12em] uppercase font-bold text-goldlight-muted mb-1">Enlem (Lat)</label>
+                        <input type="text" id="edit_lat" name="lat" class="w-full bg-goldlight-bg border border-goldlight-border rounded-lg px-3 py-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] tracking-[0.12em] uppercase font-bold text-goldlight-muted mb-1">Boylam (Lng)</label>
+                        <input type="text" id="edit_lng" name="lng" class="w-full bg-goldlight-bg border border-goldlight-border rounded-lg px-3 py-1.5 text-xs">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-goldlight-border">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-goldlight-border text-xs font-semibold text-goldlight-muted hover:text-goldlight-ink">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="gold-btn text-[#1e190f] font-bold text-xs tracking-[0.14em] uppercase px-5 py-2.5 rounded-xl shadow-sm">
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    function openEditModal(prop) {
+        const modal = document.getElementById("editPropertyModal");
+        const form = document.getElementById("editPropertyForm");
+        if (!modal || !form || !prop) return;
+
+        form.action = `/admin/update/${prop.id}`;
+        document.getElementById("edit_modal_title").textContent = `İlanı Düzenle (#${prop.id})`;
+        document.getElementById("edit_title").value = prop.title || "";
+        document.getElementById("edit_listing_type").value = prop.listing_type || "satilik";
+        document.getElementById("edit_property_type").value = prop.property_type || "daire";
+        if (prop.neighborhood_id) {
+            document.getElementById("edit_neighborhood_id").value = String(prop.neighborhood_id);
+        }
+        document.getElementById("edit_price").value = prop.price ?? "";
+        document.getElementById("edit_estimated_monthly_rent").value = prop.estimated_monthly_rent ?? "";
+        document.getElementById("edit_gross_sqm").value = prop.gross_sqm ?? "";
+        document.getElementById("edit_net_sqm").value = prop.net_sqm ?? "";
+        document.getElementById("edit_room_count").value = prop.room_count || "3+1";
+        document.getElementById("edit_floor_location").value = prop.floor_location || "";
+        document.getElementById("edit_heating_type").value = prop.heating_type || "";
+        document.getElementById("edit_has_balcony").checked = Boolean(prop.has_balcony);
+        document.getElementById("edit_building_age").value = prop.building_age ?? 0;
+        document.getElementById("edit_earthquake_regulation").value = prop.earthquake_regulation || "2018_sonrasi";
+        document.getElementById("edit_eids_tasinmaz_no").value = prop.eids_tasinmaz_no || "";
+        document.getElementById("edit_address_detail").value = prop.address_detail || "";
+        document.getElementById("edit_lat").value = prop.lat ?? "";
+        document.getElementById("edit_lng").value = prop.lng ?? "";
+
+        modal.classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+        const modal = document.getElementById("editPropertyModal");
+        if (modal) modal.classList.add("hidden");
+    }
+    </script>
+    {% endif %}
 
 </body>
 </html>

@@ -3,35 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ofis Kaydı - EmlakPro</title>
+    <title>Ofis & Üye Kaydı | VENDİ Gayrimenkul</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Montserrat', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                        logo: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        goldlight: {
+                            bg: '#faf7f0',
+                            surface: '#ffffff',
+                            border: '#e6d7b5',
+                            gold: '#b88934',
+                            goldDark: '#8c641e',
+                            ink: '#1e1b16',
+                            muted: '#6b6254',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .logo-gold-light {
+            background: linear-gradient(90deg, #8c641e 0%, #b88934 55%, #d4af6a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #dfbe79 0%, #c29848 55%, #a3792e 100%);
+        }
+        .gold-btn:hover {
+            background: linear-gradient(135deg, #e8ca8b 0%, #cfa555 55%, #b08538 100%);
+        }
+    </style>
 </head>
-<body class="bg-gray-100 h-screen flex items-center justify-center">
-    <div class="bg-white p-8 rounded-2xl shadow-md w-full max-w-md border border-gray-200">
-        <div class="text-center mb-6">
-            <a href="/" class="bg-indigo-600 text-white font-bold px-3 py-1 rounded-lg text-xl">EmlakPro</a>
-            <h1 class="text-xl font-bold text-gray-900 mt-4">Emlak Ofisi Kaydı</h1>
-            <p class="text-xs text-gray-500 mt-1">İzmir portföyünüzü yayınlamak için hesap açın</p>
+<body class="bg-goldlight-bg text-goldlight-ink min-h-screen flex flex-col justify-between selection:bg-amber-200/60">
+
+    <header class="w-full px-6 sm:px-12 py-5 bg-goldlight-surface border-b border-goldlight-border flex items-center justify-between">
+        <a href="/" class="inline-flex flex-col select-none">
+            <div class="font-logo text-2xl sm:text-3xl font-bold tracking-[0.08em] leading-none logo-gold-light">VENDİ</div>
+            <span class="font-logo text-[9px] sm:text-[10px] font-semibold tracking-[0.26em] text-goldlight-goldDark mt-1 uppercase">GAYRİMENKUL</span>
+        </a>
+        <a href="/ilanlar" class="text-xs tracking-[0.14em] uppercase font-semibold text-goldlight-muted hover:text-goldlight-goldDark transition-colors">
+            İlanlara Dön →
+        </a>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-md bg-goldlight-surface p-8 sm:p-10 rounded-2xl border border-goldlight-border shadow-md">
+            <div class="text-center mb-7">
+                <a href="/" class="inline-flex flex-col items-center select-none">
+                    <span class="font-logo text-3xl font-bold tracking-[0.08em] leading-none logo-gold-light">VENDİ</span>
+                    <span class="font-logo text-[10px] font-semibold tracking-[0.28em] text-goldlight-goldDark mt-1 uppercase">GAYRİMENKUL</span>
+                </a>
+                <h1 class="font-display text-xl text-goldlight-ink tracking-[0.05em] mt-5">Emlak Ofisi Kaydı</h1>
+                <p class="text-xs text-goldlight-muted mt-1.5">Manisa portföyünüzü yönetmek için hesap açın</p>
+            </div>
+
+            {% if error %}
+                <div class="bg-rose-50 border border-rose-200 text-rose-700 text-xs px-4 py-3 rounded-xl mb-5 font-medium">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form action="/register" method="POST" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Ofis / Firma Adı</label>
+                    <input type="text" name="company_name" required placeholder="Örn: VENDİ Manisa Ofis"
+                           class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-4 py-3 text-sm text-goldlight-ink outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Yetkili Ad Soyad</label>
+                    <input type="text" name="full_name" required placeholder="Adınız Soyadınız"
+                           class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-4 py-3 text-sm text-goldlight-ink outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">E-posta Adresi</label>
+                    <input type="email" name="email" required placeholder="iletisim@vendigayrimenkul.com"
+                           class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-4 py-3 text-sm text-goldlight-ink outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] tracking-[0.12em] uppercase font-semibold text-goldlight-muted mb-1.5">Şifre</label>
+                    <input type="password" name="password" required placeholder="••••••••"
+                           class="w-full bg-goldlight-bg border border-goldlight-border focus:border-goldlight-gold rounded-xl px-4 py-3 text-sm text-goldlight-ink outline-none">
+                </div>
+
+                <button type="submit" class="w-full gold-btn text-[#1e190f] font-bold text-xs tracking-[0.16em] uppercase py-3.5 rounded-xl shadow-sm transition mt-2">
+                    Kaydı Tamamla
+                </button>
+            </form>
+
+            <div class="mt-6 pt-5 border-t border-goldlight-border flex items-center justify-between text-xs text-goldlight-muted">
+                <a href="/" class="hover:text-goldlight-goldDark transition-colors">← Ana Sayfa</a>
+                <a href="/login" class="text-goldlight-goldDark hover:underline font-semibold">Zaten Hesabınız Var mı? Giriş Yap</a>
+            </div>
         </div>
+    </main>
 
-        {% if error %}
-            <div class="bg-red-50 border border-red-200 text-red-700 text-xs px-4 py-3 rounded-lg mb-4">
-                {{ error }}
-            </div>
-        {% endif %}
-
-        <form action="/register" method="POST" class="space-y-4">
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Ofis / Firma Adı</label>
-                <input type="text" name="company_name" required placeholder="Örn: Karşıyaka Vizyon Emlak"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">Yetkili Ad Soyad</label>
-                <input type="text" name="full_name" required placeholder="Ahmet Yılmaz"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1">E-posta Adresi</label>
-                <input type="email" name="email" required placeholder="iletisim@vizyonemlak.com"
-                       class="w-full border border-gray-300 rounded-
+    <footer class="text-center py-5 text-[11px] text-goldlight-muted border-t border-goldlight-border bg-goldlight-surface">
+        © 2026 VENDİ Gayrimenkul • Manisa
+    </footer>
+</body>
+</html>

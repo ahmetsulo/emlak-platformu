@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendi Gayrimenkul | Kaliteli Yaşam, Güvenli Gelecek - Manisa</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat, Cinzel & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Montserrat:wght@200;300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Montserrat', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                        logo: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        vendi: {
+                            dark: '#0c0d0f',
+                            surface: '#131418',
+                            card: '#17191e',
+                            gold: '#d4af6a',
+                            goldLight: '#ebd098',
+                            goldDark: '#9e7b3e',
+                            muted: '#9ca3af',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 28px rgba(212, 175, 106, 0.35)',
+                        'gold-glow-strong': '0 0 42px rgba(212, 175, 106, 0.58)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .gold-btn-gradient {
+            background: linear-gradient(135deg, #e7c98a 0%, #c9a156 50%, #a8823c 100%);
+        }
+        .gold-btn-gradient:hover {
+            background: linear-gradient(135deg, #f1d79f 0%, #d4ad63 50%, #b58e45 100%);
+        }
+        .logo-vendi-gradient {
+            background: linear-gradient(90deg, #a89f91 0%, #d4af6a 65%, #b58d46 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .neon-sign-glow {
+            color: #fff8eb;
+            text-shadow: 
+                0 0 10px rgba(255, 240, 205, 0.9),
+                0 0 24px rgba(226, 183, 105, 0.8),
+                0 0 48px rgba(196, 149, 68, 0.5);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.12s; }
+        .reveal-delay-2 { transition-delay: 0.24s; }
+        .reveal-delay-3 { transition-delay: 0.36s; }
+        .reveal-delay-4 { transition-delay: 0.48s; }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #0c0d0f;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 106, 0.35);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 106, 0.7);
+        }
+    </style>
+</head>
+<body class="bg-vendi-dark text-white antialiased selection:bg-vendi-gold/30 selection:text-vendi-goldLight overflow-x-hidden custom-scrollbar">
+
+    <!-- ===================================================================== -->
+    <!-- 1. BÖLÜM: HERO (İLK KARŞILAMA EKRANI)                                 -->
+    <!-- ===================================================================== -->
+    <section id="anasayfa" class="relative min-h-screen w-full flex flex-col justify-between overflow-hidden">
+        
+        <!-- Arka Plan Mimari Ofis Görseli & Atmosfer Katmanları -->
+        <div class="absolute inset-0 z-0">
+            <img 
+                src="/static/images/ofis.jpg" 
+                onerror="this.src='https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=2070&q=85'"
+                alt="Vendi Gayrimenkul Manisa Merkez Ofis" 
+                class="w-full h-full object-cover object-center scale-105 brightness-[0.46] contrast-[1.10]"
+            />
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_62%_48%,rgba(212,175,106,0.16)_0%,rgba(15,16,18,0.82)_68%,rgba(10,11,13,0.96)_100%)]"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#0c0d0f]/95 via-[#0c0d0f]/65 to-transparent"></div>
+            <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#0a0b0d]/90 to-transparent"></div>
+            <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0c0d0f] to-transparent"></div>
+
+            <!-- Sağ Alt Topoğrafik Harita Çizgileri SVG Süslemesi -->
+            <svg class="absolute bottom-0 right-0 w-[340px] sm:w-[440px] h-[340px] sm:h-[440px] opacity-25 pointer-events-none text-vendi-gold" viewBox="0 0 400 400" fill="none">
+                <path d="M220 400 L260 310 L330 270 L400 210" stroke="currentColor" stroke-width="0.8"/>
+                <path d="M160 400 L215 280 L290 235 L360 140 L400 110" stroke="currentColor" stroke-width="0.7"/>
+                <path d="M260 310 L340 340 L400 320" stroke="currentColor" stroke-width="0.6"/>
+                <path d="M215 280 L150 245 L110 290" stroke="currentColor" stroke-width="0.6"/>
+                <path d="M290 235 L310 170 L265 120" stroke="currentColor" stroke-width="0.6"/>
+                <circle cx="260" cy="310" r="2.5" fill="currentColor"/>
+                <circle cx="290" cy="235" r="2" fill="currentColor"/>
+                <circle cx="330" cy="270" r="2" fill="currentColor"/>
+            </svg>
+        </div>
+
+        <!-- ÜST NAVİGASYON BAR (HEADER) -->
+        <header class="relative z-20 w-full px-6 sm:px-12 lg:px-16 pt-6 sm:pt-8 flex items-center justify-between">
+            <!-- Sol Üst Marka Logosu -->
+            <a href="/" class="group inline-flex flex-col select-none focus:outline-none">
+                <div class="font-logo text-2xl sm:text-3xl font-bold tracking-[0.06em] leading-none logo-vendi-gradient transition-transform duration-300 group-hover:scale-[1.02]">
+                    VENDi
+                </div>
+                <span class="font-logo text-[9px] sm:text-[10px] font-semibold tracking-[0.26em] text-[#a58c63] mt-1 uppercase">
+                    GAYRİMENKUL
+                </span>
+            </a>
+
+            <!-- Sağ Üst Aksiyonlar: Üye Girişi + 3 Çizgi Menü Butonu -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                {% if current_user %}
+                <a 
+                    href="{{ '/admin' if current_user.role == 'admin' else '/ilanlar' }}"
+                    class="px-5 sm:px-7 py-2 sm:py-2.5 rounded-full border border-vendi-gold/70 bg-vendi-gold/15 hover:bg-vendi-gold/25 text-[11px] sm:text-xs font-medium tracking-[0.16em] text-vendi-goldLight hover:text-white transition-all duration-300 backdrop-blur-sm"
+                >
+                    {{ 'YÖNETİM PANELİ' if current_user.role == 'admin' else 'PORTFÖY PANELİ' }}
+                </a>
+                {% else %}
+                <a 
+                    href="/login"
+                    class="px-5 sm:px-7 py-2 sm:py-2.5 rounded-full border border-[#8f7952]/70 bg-black/25 hover:bg-vendi-gold/15 hover:border-vendi-gold text-[11px] sm:text-xs font-medium tracking-[0.16em] text-stone-200 hover:text-white transition-all duration-300 backdrop-blur-sm"
+                >
+                    ÜYE GİRİŞİ
+                </a>
+                {% endif %}
+
+                <!-- 3 Çizgi (Hamburger) Bilgi Ekranı Açma Butonu -->
+                <button 
+                    id="menuToggleBtn"
+                    onclick="toggleInfoPanel()"
+                    aria-label="Kurumsal Bilgi Ekranını Aç"
+                    title="Kurumsal Bilgi Ekranı"
+                    class="group relative p-3 rounded-xl border border-white/15 hover:border-vendi-gold/70 bg-black/35 hover:bg-vendi-gold/10 transition-all duration-300 backdrop-blur-sm flex flex-col items-end justify-center gap-[5px] w-11 h-11 sm:w-12 sm:h-12"
+                >
+                    <span class="block w-6 h-[1.8px] bg-stone-200 group-hover:bg-vendi-goldLight transition-all duration-300 rounded-full"></span>
+                    <span class="block w-6 h-[1.8px] bg-vendi-gold group-hover:w-4 transition-all duration-300 rounded-full"></span>
+                    <span class="block w-6 h-[1.8px] bg-stone-200 group-hover:bg-vendi-goldLight transition-all duration-300 rounded-full"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- MERKEZİ PARLAYAN VENDİ TABELASI -->
+        <div class="relative z-10 flex flex-col items-center justify-center text-center px-4 mt-2 sm:mt-0 pointer-events-none select-none">
+            <div class="font-logo text-4xl sm:text-5xl md:text-6xl font-bold tracking-[0.08em] leading-none neon-sign-glow">
+                VENDi
+            </div>
+            <div class="font-logo text-xs sm:text-sm md:text-base font-semibold tracking-[0.32em] mt-1.5 neon-sign-glow uppercase">
+                GAYRİMENKUL
+            </div>
+        </div>
+
+        <!-- SOL ALT SLOGAN, CTA BUTONLARI & SAĞ ALT MANİSA KOORDİNAT FİLİGRANI -->
+        <div class="relative z-10 w-full px-6 sm:px-12 lg:px-16 pb-12 sm:pb-16 lg:pb-20 pt-6 flex flex-col lg:flex-row lg:items-end justify-between gap-10">
+            
+            <!-- Sol Metin & CTA Grubu -->
+            <div class="max-w-2xl">
+                <h1 class="font-display text-2xl sm:text-4xl lg:text-[40px] font-normal tracking-[0.06em] leading-snug uppercase">
+                    <span class="text-[#c5a876]">KALİTELİ YAŞAM,</span>
+                    <span class="text-stone-100 block sm:inline"> GÜVENLİ GELECEK</span>
+                </h1>
+
+                <p class="text-stone-400 text-base sm:text-lg font-light tracking-[0.08em] mt-2 sm:mt-3">
+                    Manisa
+                </p>
+
+                <!-- Altın Degrade Ana Buton: Gerçek İlanlar Sayfasına (/ilanlar) Bağlı -->
+                <div class="mt-7 sm:mt-8 flex flex-wrap items-center gap-4">
+                    <a 
+                        href="/ilanlar"
+                        class="gold-btn-gradient text-[#181510] font-bold text-xs sm:text-sm tracking-[0.14em] uppercase px-9 sm:px-12 py-4 rounded-lg shadow-gold-glow hover:shadow-gold-glow-strong transform hover:-translate-y-0.5 transition-all duration-300 inline-block"
+                    >
+                        İLANLARI İNCELE
+                    </a>
+
+                    <a 
+                        href="#hakkimizda"
+                        class="px-6 py-4 rounded-lg border border-white/15 hover:border-vendi-gold/50 bg-black/30 hover:bg-white/[0.04] text-xs sm:text-sm tracking-[0.14em] uppercase text-stone-300 hover:text-vendi-goldLight transition-all duration-300 backdrop-blur-sm"
+                    >
+                        KEŞFET
+                    </a>
+                </div>
+
+                <!-- Hızlı İletişim Linkleri (Özel Danışmanlık & WhatsApp) -->
+                <div class="mt-7 sm:mt-8 flex flex-col gap-3.5">
+                    <button 
+                        onclick="toggleInfoPanel('consult')"
+                        class="group inline-flex items-center gap-3.5 text-left w-fit text-stone-300 hover:text-vendi-goldLight transition-colors duration-200"
+                    >
+                        <span class="w-8 h-8 rounded-full border border-vendi-gold/40 group-hover:border-vendi-gold flex items-center justify-center bg-black/30">
+                            <i data-lucide="phone-call" class="w-3.5 h-3.5 text-vendi-gold"></i>
+                        </span>
+                        <span class="text-xs sm:text-sm tracking-[0.14em] font-normal uppercase">
+                            ÖZEL DANIŞMANLIK
+                        </span>
+                    </button>
+
+                    <a 
+                        href="https://wa.me/905000000000?text=Merhaba%20Vendi%20Gayrimenkul,%20portföyleriniz%20hakkında%20bilgi%20almak%20istiyorum." 
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group inline-flex items-center gap-3.5 w-fit text-stone-300 hover:text-emerald-400 transition-colors duration-200"
+                    >
+                        <span class="w-8 h-8 rounded-full border border-vendi-gold/40 group-hover:border-emerald-400/70 flex items-center justify-center bg-black/30">
+                            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-vendi-gold group-hover:text-emerald-400 transition-colors"></i>
+                        </span>
+                        <span class="text-xs sm:text-sm tracking-[0.06em] font-normal">
+                            WhatsApp
+                        </span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sağ Alt Geometrik V Amblemi & Manisa Koordinat Damgası -->
+            <div class="self-end flex flex-col items-center text-center select-none opacity-85">
+                <svg class="w-12 h-12 sm:w-14 sm:h-14 text-[#b39664] mb-1.5" viewBox="0 0 64 64" fill="none">
+                    <path d="M10 12 L32 54 L54 12" stroke="currentColor" stroke-width="1.3"/>
+                    <path d="M17 12 L32 42 L47 12" stroke="currentColor" stroke-width="1.1"/>
+                    <path d="M10 12 H17 M47 12 H54" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+                <div class="font-display text-sm sm:text-base tracking-[0.28em] text-[#c2a573] font-medium">
+                    MANİSA
+                </div>
+                <div class="text-[10px] sm:text-[11px] tracking-[0.14em] text-stone-400 font-light mt-0.5">
+                    (38°36'N 27°25'E)
+                </div>
+            </div>
+        </div>
+
+        <!-- Aşağı Kaydır İndikatörü -->
+        <a href="#hakkimizda" aria-label="Aşağı Kaydır" class="hidden md:flex absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-1.5 text-stone-400 hover:text-vendi-gold transition-colors">
+            <span class="text-[9px] tracking-[0.28em] uppercase">AŞAĞI KAYDIR</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 animate-bounce text-vendi-gold"></i>
+        </a>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. BÖLÜM: HAKKIMIZDA (SCROLL-REVEAL)                                  -->
+    <!-- ===================================================================== -->
+    <section id="hakkimizda" class="relative py-24 sm:py-32 px-6 sm:px-12 lg:px-16 bg-vendi-dark border-t border-white/[0.06] overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-[500px] h-[500px] rounded-full bg-vendi-gold/[0.04] blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                
+                <div class="lg:col-span-5 reveal">
+                    <div class="relative rounded-2xl overflow-hidden border border-vendi-gold/30 shadow-2xl group">
+                        <img 
+                            src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85" 
+                            onerror="this.src='https://placehold.co/800x950/15161a/d4af6a?text=Vendi+Gayrimenkul'"
+                            alt="Vendi Gayrimenkul Mimari Estetik" 
+                            class="w-full h-[420px] sm:h-[500px] object-cover group-hover:scale-105 transition-transform duration-700 brightness-90"
+                        />
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0c0d0f] via-transparent to-transparent"></div>
+                        
+                        <div class="absolute bottom-6 left-6 right-6 p-5 rounded-xl bg-black/75 backdrop-blur-md border border-vendi-gold/30 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] tracking-[0.24em] text-vendi-gold uppercase font-semibold">MANİSA MERKEZ</div>
+                                <div class="font-display text-base text-white mt-0.5">Prestij & Güvenin Adresi</div>
+                            </div>
+                            <div class="w-10 h-10 rounded-full border border-vendi-gold/50 flex items-center justify-center text-vendi-gold">
+                                <i data-lucide="award" class="w-5 h-5"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 reveal reveal-delay-1">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-vendi-gold/10 border border-vendi-gold/25 mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-vendi-gold"></span>
+                        <span class="text-[11px] tracking-[0.25em] text-vendi-gold uppercase font-semibold">HAKKIMIZDA</span>
+                    </div>
+
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-white leading-tight tracking-[0.03em]">
+                        Manisa'da Gayrimenkule <span class="text-vendi-gold">Değer Katan</span> Kurumsal Yaklaşım
+                    </h2>
+
+                    <p class="text-stone-300 text-base sm:text-lg font-light leading-relaxed mt-6">
+                        <strong class="text-white font-medium">Vendi Gayrimenkul</strong>, Manisa'nın hızla gelişen konut, ticari ve yatırım bölgelerinde modern gayrimenkul danışmanlığı standartlarını yeniden tanımlamak amacıyla kurulmuştur. Geleneksel emlak anlayışının ötesine geçerek; veri odaklı piyasa analizi, hukuki şeffaflık ve kişiye özel portföy yönetimi sunuyoruz.
+                    </p>
+
+                    <p class="text-stone-400 text-sm sm:text-base font-light leading-relaxed mt-4">
+                        Her mülkü yalnızca bir yapı olarak değil, müşterilerimizin yaşam kalitesini yükselten ve geleceğini güvence altına alan stratejik bir yatırım olarak ele alıyoruz. Satıştan tapu devrine, ekspertizden yatırım danışmanlığına kadar tüm süreçleri titizlikle yönetiyoruz.
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-4 sm:gap-6 mt-10 pt-8 border-t border-white/10">
+                        <div class="p-4 rounded-xl bg-vendi-surface border border-white/[0.06] hover:border-vendi-gold/40 transition-colors">
+                            <div class="font-display text-2xl sm:text-3xl font-semibold text-vendi-gold">15+</div>
+                            <div class="text-xs sm:text-sm text-stone-300 font-medium mt-1">Uzman Kadro</div>
+                            <div class="text-[11px] text-stone-500 mt-0.5 hidden sm:block">Lisanslı portföy danışmanları</div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-vendi-surface border border-white/[0.06] hover:border-vendi-gold/40 transition-colors">
+                            <div class="font-display text-2xl sm:text-3xl font-semibold text-vendi-gold">%99</div>
+                            <div class="text-xs sm:text-sm text-stone-300 font-medium mt-1">Müşteri Memnuniyeti</div>
+                            <div class="text-[11px] text-stone-500 mt-0.5 hidden sm:block">Şeffaf ve güvenli süreç</div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-vendi-surface border border-white/[0.06] hover:border-vendi-gold/40 transition-colors">
+                            <div class="font-display text-2xl sm:text-3xl font-semibold text-vendi-gold">250+</div>
+                            <div class="text-xs sm:text-sm text-stone-300 font-medium mt-1">Seçkin Portföy</div>
+                            <div class="text-[11px] text-stone-500 mt-0.5 hidden sm:block">Konut, ticari ve arsa yatırımı</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. BÖLÜM: VİZYONUMUZ & MİSYONUMUZ                                     -->
+    <!-- ===================================================================== -->
+    <section id="vizyonumuz" class="relative py-24 sm:py-32 px-6 sm:px-12 lg:px-16 bg-vendi-surface border-t border-white/[0.06] overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-vendi-gold/10 border border-vendi-gold/25 mb-4">
+                    <span class="w-1.5 h-1.5 rounded-full bg-vendi-gold"></span>
+                    <span class="text-[11px] tracking-[0.25em] text-vendi-gold uppercase font-semibold">KURUMSAL İLKELERİMİZ</span>
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-white tracking-[0.04em]">
+                    Vizyonumuz <span class="text-vendi-gold">&</span> Misyonumuz
+                </h2>
+                <p class="text-stone-400 text-sm sm:text-base font-light mt-4 leading-relaxed">
+                    Geleceğe değer bırakan yatırım standartları ve koşulsuz güven ilkesiyle Manisa gayrimenkul sektöründe öncü adımlar atıyoruz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="reveal reveal-delay-1 relative rounded-2xl p-8 sm:p-10 bg-gradient-to-b from-[#181a20] to-[#111216] border border-vendi-gold/35 hover:border-vendi-gold shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition-all duration-500 group">
+                    <div class="w-14 h-14 rounded-2xl bg-vendi-gold/10 border border-vendi-gold/40 flex items-center justify-center text-vendi-gold mb-7 group-hover:scale-105 transition-transform">
+                        <i data-lucide="eye" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[11px] tracking-[0.26em] text-vendi-gold uppercase font-semibold">GELECEK HEDEFLERİMİZ</span>
+                    <h3 class="font-display text-2xl sm:text-3xl text-white mt-2 mb-4">Vizyonumuz</h3>
+                    <p class="text-stone-300 text-sm sm:text-base font-light leading-relaxed">
+                        Manisa ve Ege Bölgesi'nde lüks konut, nitelikli ticari gayrimenkul ve stratejik arsa yatırımları denildiğinde ilk akla gelen, güvenilirliği ve kurumsal kalitesiyle referans gösterilen lider gayrimenkul markası olmak. Dijital pazarlama teknolojileri ve doğru değerleme metodolojileriyle sektörde kalıcı standartlar oluşturmayı hedefliyoruz.
+                    </p>
+                    <div class="mt-7 pt-6 border-t border-white/10 flex flex-wrap gap-3">
+                        <span class="text-[11px] px-3 py-1 rounded-full bg-white/[0.04] border border-vendi-gold/25 text-vendi-goldLight">Bölgesel Liderlik</span>
+                        <span class="text-[11px] px-3 py-1 rounded-full bg-white/[0.04] border border-vendi-gold/25 text-vendi-goldLight">Sürdürülebilir Değer</span>
+                        <span class="text-[11px] px-3 py-1 rounded-full bg-white/[0.04] border border-vendi-gold/25 text-vendi-goldLight">Yenilikçi Danışmanlık</span>
+                    </div>
+                </div>
+
+                <div class="reveal reveal-delay-2 relative rounded-2xl p-8 sm:p-10 bg-gradient-to-b from-[#181a20] to-[#111216] border border-vendi-gold/35 hover:border-vendi-gold shadow-[0_10px_40px_rgba(0,0,0,0.5)] transition-all duration-500 group">
+                    <div class="w-14 h-14 rounded-2xl bg-vendi-gold/10 border border-vendi-gold/40 flex items-center justify-center text-vendi-gold mb-7 group-hover:scale-105 transition-transform">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-[11px] tracking-[0.26em] text-vendi-gold uppercase font-semibold">TEMEL TAAHHÜDÜMÜZ</span>
+                    <h3 class="font-display text-2xl sm:text-3xl text-white mt-2 mb-4">Misyonumuz</h3>
+                    <p class="text-stone-300 text-sm sm:text-base font-light leading-relaxed">
+                        Müşterilerimizin birikimlerini ve yaşam hayallerini en doğru mülklerle buluşturmak; alım, satım ve kiralama süreçlerinin her aşamasında tam şeffaflık, dürüstlük ve hukuki güvence sunmak. <span class="text-vendi-goldLight font-normal">"Kaliteli Yaşam, Güvenli Gelecek"</span> ilkemiz doğrultusunda her danışanımıza özel çözümler üretiyoruz.
+                    </p>
+                    <div class="mt-7 pt-6 border-t border-white/10 flex flex-wrap gap-3">
+                        <span class="text-[11px] px-3 py-1 rounded-full bg-white/[0.04] border border-vendi-gold/25 text-vendi-goldLight">%100 Şeffaf Süreç</span>
+                        <span class="text-[11px] px-3 py-1 rounded-full bg-white/[0.04] border border-vendi-gold/25 text-vendi-goldLight">Doğru Ekspertiz</span>
+                        <span class="text-[11px] px-3 py-1 rounded-full bg-white/[0.04] border border-vendi-gold/25 text-vendi-goldLight">Güvenli Tapu Devri</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. BÖLÜM: HİZMETLERİMİZ                                               -->
+    <!-- ===================================================================== -->
+    <section id="hizmetlerimiz" class="relative py-24 sm:py-32 px-6 sm:px-12 lg:px-16 bg-vendi-dark border-t border-white/[0.06] overflow-hidden">
+        <div class="absolute bottom-0 right-0 w-[460px] h-[460px] rounded-full bg-vendi-gold/[0.04] blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-vendi-gold/10 border border-vendi-gold/25 mb-4">
+                        <span class="w-1.5 h-1.5 rounded-full bg-vendi-gold"></span>
+                        <span class="text-[11px] tracking-[0.25em] text-vendi-gold uppercase font-semibold">UZMANLIK ALANLARIMIZ</span>
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] text-white tracking-[0.04em]">
+                        Kurumsal <span class="text-vendi-gold">Hizmetlerimiz</span>
+                    </h2>
+                </div>
+                <p class="text-stone-400 text-sm sm:text-base font-light max-w-md leading-relaxed">
+                    Bireysel yaşam alanlarından kurumsal ticari yatırımlara kadar uçtan uca profesyonel gayrimenkul çözümleri sunuyoruz.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="reveal reveal-delay-1 bg-vendi-card border border-white/[0.08] hover:border-vendi-gold/60 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-vendi-gold/10 border border-vendi-gold/30 flex items-center justify-center text-vendi-gold mb-6 group-hover:bg-vendi-gold group-hover:text-[#15130e] transition-colors duration-300">
+                            <i data-lucide="home" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display text-lg text-white font-medium mb-3">
+                            Konut & Lüks Villa Satış / Kiralama
+                        </h3>
+                        <p class="text-stone-400 text-sm font-light leading-relaxed">
+                            Manisa'nın en prestijli lokasyonlarında yer alan seçkin rezidanslar, müstakil villalar ve modern konut projelerinde güvenli alım, satım ve kiralama hizmeti.
+                        </p>
+                    </div>
+                    <button onclick="toggleInfoPanel('consult')" class="mt-7 inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-vendi-gold group-hover:text-vendi-goldLight font-medium">
+                        <span>Detaylı Bilgi</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+                <div class="reveal reveal-delay-2 bg-vendi-card border border-white/[0.08] hover:border-vendi-gold/60 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-vendi-gold/10 border border-vendi-gold/30 flex items-center justify-center text-vendi-gold mb-6 group-hover:bg-vendi-gold group-hover:text-[#15130e] transition-colors duration-300">
+                            <i data-lucide="building-2" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display text-lg text-white font-medium mb-3">
+                            Ticari Gayrimenkul & Arsa Yatırımı
+                        </h3>
+                        <p class="text-stone-400 text-sm font-light leading-relaxed">
+                            Yüksek kira getirili plaza ofisleri, cadde mağazaları, sanayi parselleri ve imarlı yatırım arsalarında fizibilite odaklı profesyonel yatırım danışmanlığı.
+                        </p>
+                    </div>
+                    <button onclick="toggleInfoPanel('consult')" class="mt-7 inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-vendi-gold group-hover:text-vendi-goldLight font-medium">
+                        <span>Detaylı Bilgi</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+                <div class="reveal reveal-delay-3 bg-vendi-card border border-white/[0.08] hover:border-vendi-gold/60 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-vendi-gold/10 border border-vendi-gold/30 flex items-center justify-center text-vendi-gold mb-6 group-hover:bg-vendi-gold group-hover:text-[#15130e] transition-colors duration-300">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display text-lg text-white font-medium mb-3">
+                            Ekspertiz & Piyasa Değerleme
+                        </h3>
+                        <p class="text-stone-400 text-sm font-light leading-relaxed">
+                            Bölgesel emsal analizleri, imar durumu incelemesi ve güncel piyasa verileri ışığında mülkünüzün gerçek piyasa değerini bilimsel kriterlerle tespit ediyoruz.
+                        </p>
+                    </div>
+                    <button onclick="toggleInfoPanel('consult')" class="mt-7 inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-vendi-gold group-hover:text-vendi-goldLight font-medium">
+                        <span>Detaylı Bilgi</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+
+                <div class="reveal reveal-delay-4 bg-vendi-card border border-white/[0.08] hover:border-vendi-gold/60 rounded-2xl p-7 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group">
+                    <div>
+                        <div class="w-12 h-12 rounded-xl bg-vendi-gold/10 border border-vendi-gold/30 flex items-center justify-center text-vendi-gold mb-6 group-hover:bg-vendi-gold group-hover:text-[#15130e] transition-colors duration-300">
+                            <i data-lucide="briefcase" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-display text-lg text-white font-medium mb-3">
+                            Portföy Yönetimi & Özel Danışmanlık
+                        </h3>
+                        <p class="text-stone-400 text-sm font-light leading-relaxed">
+                            Mülk sahipleri ve yatırımcılar için kiracı seçimi, sözleşme yönetimi, hukuki süreç takibi ve özel VIP portföy pazarlama stratejileri.
+                        </p>
+                    </div>
+                    <button onclick="toggleInfoPanel('consult')" class="mt-7 inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-vendi-gold group-hover:text-vendi-goldLight font-medium">
+                        <span>Detaylı Bilgi</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. BÖLÜM: KURUMSAL FOOTER                                             -->
+    <!-- ===================================================================== -->
+    <footer class="relative bg-[#090a0c] border-t border-vendi-gold/25 pt-16 pb-10 px-6 sm:px-12 lg:px-16">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 pb-14 border-b border-white/10">
+                
+                <div class="lg:col-span-5 space-y-5">
+                    <a href="/" class="inline-flex flex-col select-none">
+                        <div class="font-logo text-3xl font-bold tracking-[0.06em] leading-none logo-vendi-gradient">
+                            VENDi
+                        </div>
+                        <span class="font-logo text-[10px] font-semibold tracking-[0.26em] text-[#a58c63] mt-1 uppercase">
+                            GAYRİMENKUL
+                        </span>
+                    </a>
+
+                    <p class="text-stone-400 text-sm font-light leading-relaxed max-w-md">
+                        Manisa'da kaliteli yaşam alanları ve güvenli gelecek inşa eden yatırım fırsatları sunuyoruz. Şeffaf, kurumsal ve sonuç odaklı gayrimenkul danışmanlığı için yanınızdayız.
+                    </p>
+
+                    <div class="pt-2">
+                        <div class="text-[11px] tracking-[0.22em] text-vendi-gold uppercase font-semibold mb-3">
+                            SOSYAL MEDYADA BİZİ TAKİP EDİN
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3.5">
+                            <a 
+                                href="https://instagram.com" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                aria-label="Vendi Gayrimenkul Instagram"
+                                class="group inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.03] hover:bg-vendi-gold/15 border border-white/15 hover:border-vendi-gold text-stone-200 hover:text-vendi-goldLight transition-all duration-300"
+                            >
+                                <span class="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500/20 via-pink-500/20 to-purple-500/20 border border-vendi-gold/40 flex items-center justify-center text-vendi-gold group-hover:scale-105 transition-transform">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                                    </svg>
+                                </span>
+                                <span class="text-xs font-medium tracking-wider">Instagram</span>
+                            </a>
+
+                            <a 
+                                href="https://facebook.com" 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                aria-label="Vendi Gayrimenkul Facebook"
+                                class="group inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/[0.03] hover:bg-vendi-gold/15 border border-white/15 hover:border-vendi-gold text-stone-200 hover:text-vendi-goldLight transition-all duration-300"
+                            >
+                                <span class="w-8 h-8 rounded-lg bg-blue-500/15 border border-vendi-gold/40 flex items-center justify-center text-vendi-gold group-hover:scale-105 transition-transform">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                                    </svg>
+                                </span>
+                                <span class="text-xs font-medium tracking-wider">Facebook</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3 space-y-4">
+                    <h4 class="font-display text-sm tracking-[0.2em] text-vendi-gold uppercase font-semibold">
+                        Hızlı Menü
+                    </h4>
+                    <ul class="space-y-2.5 text-sm text-stone-400">
+                        <li>
+                            <a href="#anasayfa" class="hover:text-vendi-goldLight transition-colors inline-flex items-center gap-2">
+                                <span class="w-1 h-1 rounded-full bg-vendi-gold"></span>
+                                Ana Sayfa
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#hakkimizda" class="hover:text-vendi-goldLight transition-colors inline-flex items-center gap-2">
+                                <span class="w-1 h-1 rounded-full bg-vendi-gold"></span>
+                                Hakkımızda
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#vizyonumuz" class="hover:text-vendi-goldLight transition-colors inline-flex items-center gap-2">
+                                <span class="w-1 h-1 rounded-full bg-vendi-gold"></span>
+                                Vizyonumuz & Misyonumuz
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#hizmetlerimiz" class="hover:text-vendi-goldLight transition-colors inline-flex items-center gap-2">
+                                <span class="w-1 h-1 rounded-full bg-vendi-gold"></span>
+                                Hizmetlerimiz
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/ilanlar" class="hover:text-vendi-goldLight transition-colors inline-flex items-center gap-2">
+                                <span class="w-1 h-1 rounded-full bg-vendi-gold"></span>
+                                Tüm İlanları İncele
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-4 space-y-4">
+                    <h4 class="font-display text-sm tracking-[0.2em] text-vendi-gold uppercase font-semibold">
+                        İletişim & Merkez Ofis
+                    </h4>
+                    <ul class="space-y-3 text-sm text-stone-400">
+                        <li class="flex items-start gap-3">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-vendi-gold shrink-0 mt-1"></i>
+                            <span>Yunusemre / Şehzadeler Merkez Ofis, Manisa (38°36'N 27°25'E)</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-vendi-gold shrink-0"></i>
+                            <a href="tel:+902360000000" class="hover:text-vendi-goldLight transition-colors">+90 (236) 000 00 00</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-4 h-4 text-vendi-gold shrink-0"></i>
+                            <a href="mailto:info@vendigayrimenkul.com" class="hover:text-vendi-goldLight transition-colors">info@vendigayrimenkul.com</a>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <i data-lucide="clock" class="w-4 h-4 text-vendi-gold shrink-0"></i>
+                            <span>Pazartesi - Cumartesi: 09:00 - 19:00</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+                <div>
+                    © 2026 <span class="text-stone-300 font-medium">Vendi Gayrimenkul</span>. Tüm Hakları Saklıdır.
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-5">
+                    <button onclick="openModal('kvkkModal')" class="hover:text-vendi-gold transition-colors">KVKK Aydınlatma Metni</button>
+                    <span class="text-stone-700">•</span>
+                    <button onclick="openModal('kvkkModal')" class="hover:text-vendi-gold transition-colors">Çerez Politikası</button>
+                    <span class="text-stone-700">•</span>
+                    <span class="text-stone-400">Taşınmaz Ticareti Yetki Belgeli Kuruluş</span>
+                </div>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- SAĞ TARAFTA 1/3 (33.33%) ORANINDA AÇILAN BİLGİ EKRANI (DRAWER PANEL)  -->
+    <!-- ===================================================================== -->
+    <div 
+        id="panelBackdrop" 
+        onclick="closeInfoPanel()"
+        class="fixed inset-0 z-40 bg-black/70 backdrop-blur-[3px] opacity-0 pointer-events-none transition-opacity duration-300"
+    ></div>
+
+    <aside 
+        id="infoDrawerPanel"
+        aria-hidden="true"
+        class="fixed top-0 right-0 z-50 h-full w-full lg:w-1/3 bg-[#121317]/95 backdrop-blur-xl border-l border-vendi-gold/35 shadow-[-20px_0_60px_rgba(0,0,0,0.85)] transform translate-x-full transition-transform duration-500 ease-out flex flex-col"
+    >
+        <div class="px-7 py-6 border-b border-white/10 flex items-center justify-between shrink-0">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-vendi-gold animate-pulse"></span>
+                    <span class="text-[10px] tracking-[0.26em] text-vendi-gold uppercase font-semibold">
+                        KURUMSAL BİLGİ EKRANI
+                    </span>
+                </div>
+                <h2 class="font-display text-lg sm:text-xl text-stone-100 tracking-[0.08em] mt-1">
+                    VENDİ GAYRİMENKUL
+                </h2>
+            </div>
+
+            <button 
+                onclick="closeInfoPanel()"
+                aria-label="Paneli Kapat"
+                class="w-10 h-10 rounded-full border border-white/15 hover:border-vendi-gold text-stone-300 hover:text-vendi-gold flex items-center justify-center transition-all duration-200 hover:rotate-90"
+            >
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scrollbar px-7 py-6 space-y-6">
+            
+            <div class="bg-white/[0.02] border border-white/[0.07] rounded-2xl p-4">
+                <div class="text-[10px] font-semibold tracking-[0.22em] text-vendi-gold uppercase mb-3 px-1">
+                    HIZLI NAVİGASYON
+                </div>
+                <nav class="grid grid-cols-2 gap-2">
+                    <a href="/ilanlar" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-vendi-gold/15 hover:bg-vendi-gold/25 border border-vendi-gold/40 text-xs text-vendi-goldLight font-medium transition-all col-span-2">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-vendi-gold"></i>
+                        <span>Tüm İlanları İncele</span>
+                    </a>
+                    <a href="#hakkimizda" onclick="closeInfoPanel()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-black/35 hover:bg-vendi-gold/15 border border-white/[0.06] hover:border-vendi-gold/40 text-xs text-stone-200 hover:text-vendi-goldLight transition-all">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-vendi-gold"></i>
+                        <span>Hakkımızda</span>
+                    </a>
+                    <a href="#vizyonumuz" onclick="closeInfoPanel()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-black/35 hover:bg-vendi-gold/15 border border-white/[0.06] hover:border-vendi-gold/40 text-xs text-stone-200 hover:text-vendi-goldLight transition-all">
+                        <i data-lucide="eye" class="w-3.5 h-3.5 text-vendi-gold"></i>
+                        <span>Vizyonumuz</span>
+                    </a>
+                    <a href="#hizmetlerimiz" onclick="closeInfoPanel()" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-black/35 hover:bg-vendi-gold/15 border border-white/[0.06] hover:border-vendi-gold/40 text-xs text-stone-200 hover:text-vendi-goldLight transition-all">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-vendi-gold"></i>
+                        <span>Hizmetlerimiz</span>
+                    </a>
+                    <a href="/login" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-black/35 hover:bg-vendi-gold/15 border border-white/[0.06] hover:border-vendi-gold/40 text-xs text-stone-200 hover:text-vendi-goldLight transition-all">
+                        <i data-lucide="log-in" class="w-3.5 h-3.5 text-vendi-gold"></i>
+                        <span>Üye Girişi</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="bg-white/[0.02] border border-white/[0.07] rounded-2xl p-5">
+                <h3 class="text-xs font-semibold tracking-[0.2em] text-vendi-gold uppercase mb-2 flex items-center gap-2">
+                    <i data-lucide="building-2" class="w-4 h-4"></i>
+                    Kurumsal Tanıtım
+                </h3>
+                <p class="text-xs sm:text-sm text-stone-300 leading-relaxed font-light">
+                    Manisa'nın prestijli konut projeleri, ticari gayrimenkulleri ve arsa yatırımlarında şeffaflık ve güven ilkesiyle hizmet veriyoruz. <span class="text-vendi-goldLight font-normal">Kaliteli yaşam, güvenli gelecek</span> hedefiyle yanınızdayız.
+                </p>
+            </div>
+
+            <div class="bg-white/[0.02] border border-vendi-gold/25 rounded-2xl p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-semibold tracking-[0.2em] text-vendi-gold uppercase flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        Manisa Merkez Ofis
+                    </h3>
+                    <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        Hizmette
+                    </span>
+                </div>
+
+                <div class="space-y-3 text-xs text-stone-300">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="navigation" class="w-4 h-4 text-vendi-gold shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="text-stone-400 block text-[11px]">Adres:</span>
+                            <span>Yunusemre / Şehzadeler Merkez Ofis, Manisa (38°36'N 27°25'E)</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="phone" class="w-4 h-4 text-vendi-gold shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="text-stone-400 block text-[11px]">Telefon:</span>
+                            <a href="tel:+902360000000" class="hover:text-vendi-goldLight font-medium">+90 (236) 000 00 00</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="mail" class="w-4 h-4 text-vendi-gold shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="text-stone-400 block text-[11px]">E-Posta:</span>
+                            <a href="mailto:info@vendigayrimenkul.com" class="hover:text-vendi-goldLight">info@vendigayrimenkul.com</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="clock" class="w-4 h-4 text-vendi-gold shrink-0 mt-0.5"></i>
+                        <div>
+                            <span class="text-stone-400 block text-[11px]">Çalışma Saatleri:</span>
+                            <span>Pazartesi - Cumartesi: 09:00 - 19:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panelConsultForm" class="bg-gradient-to-b from-vendi-gold/10 to-transparent border border-vendi-gold/35 rounded-2xl p-5">
+                <h3 class="text-xs font-semibold tracking-[0.18em] text-stone-100 uppercase mb-1">
+                    Hızlı Danışmanlık Talebi
+                </h3>
+                <p class="text-[11px] text-stone-400 mb-3.5">
+                    Bilgilerinizi bırakın, uzman danışmanımız sizi arasın.
+                </p>
+
+                <form onsubmit="handleCallbackSubmit(event)" class="space-y-3">
+                    <input 
+                        type="text" 
+                        required
+                        placeholder="Adınız Soyadınız" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 focus:border-vendi-gold text-xs text-white placeholder-stone-500 focus:outline-none transition-colors"
+                    />
+                    <input 
+                        type="tel" 
+                        required
+                        placeholder="Telefon Numaranız (05XX ...)" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 focus:border-vendi-gold text-xs text-white placeholder-stone-500 focus:outline-none transition-colors"
+                    />
+                    <button 
+                        type="submit"
+                        class="w-full gold-btn-gradient text-[#181510] font-bold text-xs tracking-[0.14em] uppercase py-3 rounded-xl shadow-gold-glow hover:opacity-95 transition-all"
+                    >
+                        SİZİ ARAYALIM
+                    </button>
+                </form>
+                <div id="callbackFeedback" class="hidden mt-3 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs text-center">
+                    Talebiniz alındı! Danışmanımız en kısa sürede dönüş yapacaktır.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="px-7 py-4 border-t border-white/10 bg-black/45 flex items-center justify-between shrink-0">
+            <span class="text-[11px] text-stone-500">Vendi Gayrimenkul</span>
+            <div class="flex items-center gap-2.5">
+                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-8 h-8 rounded-full border border-white/15 hover:border-vendi-gold flex items-center justify-center text-stone-400 hover:text-vendi-gold transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
+                </a>
+                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-8 h-8 rounded-full border border-white/15 hover:border-vendi-gold flex items-center justify-center text-stone-400 hover:text-vendi-gold transition-colors">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                </a>
+                <a href="https://wa.me/905000000000" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-8 h-8 rounded-full border border-white/15 hover:border-emerald-400 flex items-center justify-center text-stone-400 hover:text-emerald-400 transition-colors">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- KVKK Bilgilendirme Modalı -->
+    <div id="kvkkModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="relative w-full max-w-lg bg-[#15161a] border border-vendi-gold/40 rounded-2xl p-7 shadow-2xl">
+            <button onclick="closeModal('kvkkModal')" class="absolute top-5 right-5 text-stone-400 hover:text-vendi-gold">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-display text-lg text-vendi-gold mb-3">KVKK & Gizlilik Aydınlatma Metni</h3>
+            <p class="text-xs sm:text-sm text-stone-300 font-light leading-relaxed">
+                Vendi Gayrimenkul olarak 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında kişisel verilerinizin güvenliğine önem veriyoruz. İletişim formları aracılığıyla paylaştığınız bilgiler yalnızca gayrimenkul danışmanlığı talebinize dönüş sağlamak amacıyla işlenmekte ve üçüncü taraflarla paylaşılmamaktadır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const infoDrawerPanel = document.getElementById('infoDrawerPanel');
+        const panelBackdrop = document.getElementById('panelBackdrop');
+        let isPanelOpen = false;
+
+        function toggleInfoPanel(focusSection = null) {
+            if (isPanelOpen && !focusSection) {
+                closeInfoPanel();
+            } else {
+                openInfoPanel(focusSection);
+            }
+        }
+
+        function openInfoPanel(focusSection = null) {
+            isPanelOpen = true;
+            infoDrawerPanel.classList.remove('translate-x-full');
+            infoDrawerPanel.setAttribute('aria-hidden', 'false');
+            panelBackdrop.classList.remove('opacity-0', 'pointer-events-none');
+            panelBackdrop.classList.add('opacity-100');
+
+            if (focusSection === 'consult') {
+                setTimeout(() => {
+                    const formEl = document.getElementById('panelConsultForm');
+                    if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 350);
+            }
+        }
+
+        function closeInfoPanel() {
+            isPanelOpen = false;
+            infoDrawerPanel.classList.add('translate-x-full');
+            infoDrawerPanel.setAttribute('aria-hidden', 'true');
+            panelBackdrop.classList.add('opacity-0', 'pointer-events-none');
+            panelBackdrop.classList.remove('opacity-100');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeInfoPanel();
+                closeModal('kvkkModal');
+            }
+        });
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function handleCallbackSubmit(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('callbackFeedback');
+            feedback.classList.remove('hidden');
+            e.target.reset();
+            setTimeout(() => feedback.classList.add('hidden'), 5000);
+        }
+
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+    </script>
+</body>
+</html>
