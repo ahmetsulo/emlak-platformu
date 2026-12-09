@@ -374,6 +374,13 @@ def admin_panel(request: Request, db: Session = Depends(get_db)):
         """)
     ).fetchall()
 
+    consult_requests = db.execute(
+    text("""
+        SELECT id, full_name, phone, status, created_at
+        FROM consult_requests
+        ORDER BY created_at DESC, id DESC
+    """)
+).fetchall()
     return templates.TemplateResponse(
         request=request,
         name="admin.html",
@@ -383,6 +390,7 @@ def admin_panel(request: Request, db: Session = Depends(get_db)):
             "all_properties": rows,
             "neighborhoods": neighborhoods,
             "appointments": appointments,
+            "consult_requests": consult_requests
         },
     )
 @app.post("/admin/add-property")
@@ -1116,3 +1124,30 @@ def update_property_admin(
     )
     db.commit()
     return RedirectResponse(url="/admin", status_code=303)
+
+
+
+@app.post("/api/consult-request")
+def create_consult_request(
+    full_name: str = Form(...),
+    phone: str = Form(...),
+    db: Session = Depends(get_db),
+):
+    clean_name = full_name.strip()
+    clean_phone = phone.strip()
+
+    if not clean_name or not clean_phone:
+        return JSONResponse(
+            status_code=400,
+            content={"status": "error", "message": "Lütfen ad soyad ve telefon numarası girin."},
+        )
+
+    db.execute(
+        text("""
+            INSERT INTO consult_requests (full_name, phone, status, created_at)
+            VALUES (:full_name, :phone, 'yeni', NOW())
+        """),
+        {"full_name": clean_name, "phone": clean_phone},
+    )
+    db.commit()
+    return {"status": "ok", "message": "Talebiniz alındı! Danışmanımız en kısa sürede dönüş yapacaktır."}

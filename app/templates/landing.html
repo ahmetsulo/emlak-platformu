@@ -225,7 +225,7 @@
                     </button>
 
                     <a 
-                        href="https://wa.me/905000000000?text=Merhaba%20Vendi%20Gayrimenkul,%20portföyleriniz%20hakkında%20bilgi%20almak%20istiyorum." 
+                        href="https://wa.me/905398977045?text=Merhaba%20Vendi%20Gayrimenkul,%20portföyleriniz%20hakkında%20bilgi%20almak%20istiyorum." 
                         target="_blank"
                         rel="noopener noreferrer"
                         class="group inline-flex items-center gap-3.5 w-fit text-stone-300 hover:text-emerald-400 transition-colors duration-200"
@@ -518,7 +518,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-3.5">
                             <a 
-                                href="https://instagram.com" 
+                                href="https://instagram.com/vendi_gayrimenkul/" 
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 aria-label="Vendi Gayrimenkul Instagram"
@@ -535,7 +535,7 @@
                             </a>
 
                             <a 
-                                href="https://facebook.com" 
+                                href="https://www.facebook.com/p/Vendi-Gayrimenkul-61584657154650/" 
                                 target="_blank" 
                                 rel="noopener noreferrer"
                                 aria-label="Vendi Gayrimenkul Facebook"
@@ -601,7 +601,7 @@
                         </li>
                         <li class="flex items-center gap-3">
                             <i data-lucide="phone" class="w-4 h-4 text-vendi-gold shrink-0"></i>
-                            <a href="tel:+902360000000" class="hover:text-vendi-goldLight transition-colors">+90 (236) 000 00 00</a>
+                            <a href="tel:+905398977045" class="hover:text-vendi-goldLight transition-colors">+90 (539)897 70 45</a>
                         </li>
                         <li class="flex items-center gap-3">
                             <i data-lucide="mail" class="w-4 h-4 text-vendi-gold shrink-0"></i>
@@ -724,7 +724,7 @@
                         <i data-lucide="navigation" class="w-4 h-4 text-vendi-gold shrink-0 mt-0.5"></i>
                         <div>
                             <span class="text-stone-400 block text-[11px]">Adres:</span>
-                            <span>Yunusemre / Şehzadeler Merkez Ofis, Manisa (38°36'N 27°25'E)</span>
+                            <span>Muradiye, 6. Sk., 45140 Yunusemre/Manisa Merkez Ofis, Manisa (38°36'N 27°25'E)</span>
                         </div>
                     </div>
 
@@ -732,7 +732,7 @@
                         <i data-lucide="phone" class="w-4 h-4 text-vendi-gold shrink-0 mt-0.5"></i>
                         <div>
                             <span class="text-stone-400 block text-[11px]">Telefon:</span>
-                            <a href="tel:+902360000000" class="hover:text-vendi-goldLight font-medium">+90 (236) 000 00 00</a>
+                            <a href="tel:+905398977045" class="hover:text-vendi-goldLight font-medium">+90 (539)897 70 45</a>
                         </div>
                     </div>
 
@@ -755,50 +755,87 @@
             </div>
 
             <div id="panelConsultForm" class="bg-gradient-to-b from-vendi-gold/10 to-transparent border border-vendi-gold/35 rounded-2xl p-5">
-                <h3 class="text-xs font-semibold tracking-[0.18em] text-stone-100 uppercase mb-1">
-                    Hızlı Danışmanlık Talebi
-                </h3>
-                <p class="text-[11px] text-stone-400 mb-3.5">
-                    Bilgilerinizi bırakın, uzman danışmanımız sizi arasın.
-                </p>
+                            <h3 class="text-xs font-semibold tracking-[0.18em] text-stone-100 uppercase mb-1">
+                                Hızlı Danışmanlık Talebi
+                            </h3>
+                            <p class="text-[11px] text-stone-400 mb-3.5">
+                                Bilgilerinizi bırakın, uzman danışmanımız sizi arasın.
+                            </p>
 
-                <form onsubmit="handleCallbackSubmit(event)" class="space-y-3">
-                    <input 
-                        type="text" 
-                        required
-                        placeholder="Adınız Soyadınız" 
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 focus:border-vendi-gold text-xs text-white placeholder-stone-500 focus:outline-none transition-colors"
-                    />
-                    <input 
-                        type="tel" 
-                        required
-                        placeholder="Telefon Numaranız (05XX ...)" 
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 focus:border-vendi-gold text-xs text-white placeholder-stone-500 focus:outline-none transition-colors"
-                    />
-                    <button 
-                        type="submit"
-                        class="w-full gold-btn-gradient text-[#181510] font-bold text-xs tracking-[0.14em] uppercase py-3 rounded-xl shadow-gold-glow hover:opacity-95 transition-all"
-                    >
-                        SİZİ ARAYALIM
-                    </button>
-                </form>
-                <div id="callbackFeedback" class="hidden mt-3 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs text-center">
-                    Talebiniz alındı! Danışmanımız en kısa sürede dönüş yapacaktır.
-                </div>
+                            <form id="callbackForm" onsubmit="handleCallbackSubmit(event)" class="space-y-3">
+                                <input 
+                                    type="text" 
+                                    name="full_name"
+                                    required
+                                    placeholder="Adınız Soyadınız" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 focus:border-vendi-gold text-xs text-white placeholder-stone-500 focus:outline-none transition-colors"
+                                />
+                                <input 
+                                    type="tel" 
+                                    name="phone"
+                                    required
+                                    placeholder="Telefon Numaranız (05XX ...)" 
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 focus:border-vendi-gold text-xs text-white placeholder-stone-500 focus:outline-none transition-colors"
+                                />
+                                <button 
+                                    type="submit"
+                                    class="w-full gold-btn-gradient text-[#181510] font-bold text-xs tracking-[0.14em] uppercase py-3 rounded-xl shadow-gold-glow hover:opacity-95 transition-all"
+                                >
+                                    SİZİ ARAYALIM
+                                </button>
+                            </form>
+                            <div id="callbackFeedback" class="hidden mt-3 p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs text-center">
+                                Talebiniz alındı! Danışmanımız en kısa sürede dönüş yapacaktır.
+                            </div>
             </div>
 
+<script>
+async function handleCallbackSubmit(event) {
+    event.preventDefault();
+    const form = event.target;
+    const feedback = document.getElementById("callbackFeedback");
+    const formData = new FormData(form);
+
+    try {
+        const res = await fetch("/api/consult-request", {
+            method: "POST",
+            body: formData
+        });
+        const data = await res.json();
+
+        if (res.ok && data.status === "ok") {
+            form.reset();
+            if (feedback) {
+                feedback.textContent = data.message || "Talebiniz alındı! Danışmanımız en kısa sürede dönüş yapacaktır.";
+                feedback.classList.remove("hidden");
+            }
+        } else {
+            alert(data.message || "Talep gönderilirken bir hata oluştu.");
+        }
+    } catch (err) {
+        alert("Sunucuya bağlanılamadı.");
+    }
+}
+</script>
         </div>
 
         <div class="px-7 py-4 border-t border-white/10 bg-black/45 flex items-center justify-between shrink-0">
             <span class="text-[11px] text-stone-500">Vendi Gayrimenkul</span>
             <div class="flex items-center gap-2.5">
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-8 h-8 rounded-full border border-white/15 hover:border-vendi-gold flex items-center justify-center text-stone-400 hover:text-vendi-gold transition-colors">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line></svg>
-                </a>
-                <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-8 h-8 rounded-full border border-white/15 hover:border-vendi-gold flex items-center justify-center text-stone-400 hover:text-vendi-gold transition-colors">
+<div class="flex items-center gap-2.5">
+            <a href="https://www.instagram.com/vendi_gayrimenkul/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-8 h-8 rounded-full border border-white/15 hover:border-vendi-gold flex items-center justify-center transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                </svg>
+            </a>
+    </svg>
+</a>
+                <a href="https://facebook.com/vendi_gayrimenkul/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-8 h-8 rounded-full border border-white/15 hover:border-vendi-gold flex items-center justify-center text-stone-400 hover:text-vendi-gold transition-colors">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
                 </a>
-                <a href="https://wa.me/905000000000" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-8 h-8 rounded-full border border-white/15 hover:border-emerald-400 flex items-center justify-center text-stone-400 hover:text-emerald-400 transition-colors">
+                <a href="https://wa.me/905398977045" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-8 h-8 rounded-full border border-white/15 hover:border-emerald-400 flex items-center justify-center text-stone-400 hover:text-emerald-400 transition-colors">
                     <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                 </a>
             </div>
@@ -879,13 +916,6 @@
             }
         }
 
-        function handleCallbackSubmit(e) {
-            e.preventDefault();
-            const feedback = document.getElementById('callbackFeedback');
-            feedback.classList.remove('hidden');
-            e.target.reset();
-            setTimeout(() => feedback.classList.add('hidden'), 5000);
-        }
 
         const revealElements = document.querySelectorAll('.reveal');
         const revealObserver = new IntersectionObserver((entries, observer) => {

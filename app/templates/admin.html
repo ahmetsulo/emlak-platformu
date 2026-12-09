@@ -164,6 +164,51 @@
             </div>
         </section>
 
+        <section class="bg-goldlight-surface rounded-2xl border border-goldlight-gold shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-[#f8efd9] border-b border-goldlight-border flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-display text-base sm:text-lg text-goldlight-ink">Gelen Danışmanlık Talepleri</h2>
+                    <p class="text-xs text-goldlight-muted">Ana sayfadaki hızlı danışmanlık formundan gelen müşteri talepleri.</p>
+                </div>
+                <span class="text-xs font-semibold bg-white text-goldlight-ink border border-goldlight-border px-3 py-1 rounded-full">
+                    Toplam: {{ consult_requests|length if consult_requests else 0 }}
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-goldlight-bg border-b border-goldlight-border text-goldlight-goldDark uppercase text-[11px] font-bold tracking-[0.1em]">
+                            <th class="py-3.5 px-5">Ad Soyad</th>
+                            <th class="py-3.5 px-5">Telefon</th>
+                            <th class="py-3.5 px-5">Tarih</th>
+                            <th class="py-3.5 px-5">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-goldlight-border/60">
+                        {% if consult_requests and consult_requests|length > 0 %}
+                            {% for item in consult_requests %}
+                            <tr class="hover:bg-goldlight-bg/60 transition-colors">
+                                <td class="py-3.5 px-5 font-semibold text-goldlight-ink">{{ item.full_name }}</td>
+                                <td class="py-3.5 px-5 text-goldlight-ink">{{ item.phone }}</td>
+                                <td class="py-3.5 px-5 text-xs text-goldlight-muted">{{ item.created_at }}</td>
+                                <td class="py-3.5 px-5">
+                                    <span class="px-3 py-1 rounded-full text-xs font-semibold bg-[#f8efd9] text-goldlight-goldDark border border-goldlight-gold">{{ item.status }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="4" class="py-8 text-center text-goldlight-muted text-xs">
+                                    Henüz danışmanlık talebi bulunmuyor.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
         <section class="bg-goldlight-surface rounded-2xl border border-goldlight-border p-6 sm:p-8 shadow-sm">
             <h2 class="font-display text-lg sm:text-xl text-goldlight-ink mb-1">
                 Yeni İlan Oluştur <span class="text-goldlight-goldDark">(Haritadan Konum Seçmeli)</span>
