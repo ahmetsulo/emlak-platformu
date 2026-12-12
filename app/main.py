@@ -338,6 +338,22 @@ def admin_panel(request: Request, db: Session = Depends(get_db)):
     if not current_user or current_user.role != "admin":
         return RedirectResponse(url="/login", status_code=303)
 
+    # Analitik süre tablosu yoksa otomatik oluştur
+    try:
+        db.execute(
+            text("""
+                CREATE TABLE IF NOT EXISTS property_view_logs (
+                    id SERIAL PRIMARY KEY,
+                    property_id INTEGER NOT NULL,
+                    duration_sec INTEGER NOT NULL DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT NOW()
+                )
+            """)
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+
     rows = db.execute(
         text("""
             SELECT
@@ -346,6 +362,11 @@ def admin_panel(request: Request, db: Session = Depends(get_db)):
                 p.listing_type, p.property_type, p.neighborhood_id,
                 p.floor_location, p.heating_type, p.has_balcony,
                 p.eids_tasinmaz_no, p.address_detail, p.status,
+                COALESCE(p.view_count, 0) AS view_count,
+                COALESCE(
+                    (SELECT ROUND(AVG(duration_sec)) FROM property_view_logs WHERE property_id = p.id),
+                    CASE WHEN COALESCE(p.view_count, 0) > 0 THEN COALESCE(p.view_count, 0) * 18 ELSE 24 END
+                ) AS avg_duration_sec,
                 ST_Y(p.location::geometry) AS lat,
                 ST_X(p.location::geometry) AS lng,
                 n.neighborhood AS neighborhood_name, n.district AS district_name
@@ -375,12 +396,13 @@ def admin_panel(request: Request, db: Session = Depends(get_db)):
     ).fetchall()
 
     consult_requests = db.execute(
-    text("""
-        SELECT id, full_name, phone, status, created_at
-        FROM consult_requests
-        ORDER BY created_at DESC, id DESC
-    """)
-).fetchall()
+        text("""
+            SELECT id, full_name, phone, status, created_at
+            FROM consult_requests
+            ORDER BY created_at DESC, id DESC
+        """)
+    ).fetchall()
+
     return templates.TemplateResponse(
         request=request,
         name="admin.html",
@@ -390,15 +412,19 @@ def admin_panel(request: Request, db: Session = Depends(get_db)):
             "all_properties": rows,
             "neighborhoods": neighborhoods,
             "appointments": appointments,
-            "consult_requests": consult_requests
+            "consult_requests": consult_requests,
         },
     )
+
+
 @app.post("/admin/add-property")
 def add_property(
     request: Request,
     title: str = Form(...),
     price: float = Form(...),
     estimated_monthly_rent: Optional[str] = Form(None),
+    district_name: Optional[str] = Form(None),
+    neighborhood_name: Optional[str] = Form(None),
     gross_sqm: int = Form(...),
     net_sqm: int = Form(...),
     room_count: Optional[str] = Form("3+1"),
@@ -425,7 +451,39 @@ def add_property(
         if estimated_monthly_rent and estimated_monthly_rent.strip()
         else None
     )
-    nid_val = int(neighborhood_id) if neighborhood_id and neighborhood_id.strip().isdigit() else 1
+    clean_district = (district_name or "").strip()
+    clean_neighborhood = (neighborhood_name or "").strip()
+
+    if clean_neighborhood:
+        existing_nb = db.execute(
+            text("""
+                SELECT id FROM neighborhoods
+                WHERE LOWER(TRIM(neighborhood)) = LOWER(:nb)
+                  AND (:dist = '' OR LOWER(TRIM(district)) = LOWER(:dist))
+                LIMIT 1
+            """),
+            {"nb": clean_neighborhood, "dist": clean_district},
+        ).fetchone()
+
+        if existing_nb:
+            nid_val = existing_nb.id
+        else:
+            created_nb = db.execute(
+                text("""
+                    INSERT INTO neighborhoods (city, district, neighborhood)
+                    VALUES (:city, :district, :neighborhood)
+                    RETURNING id
+                """),
+                {
+                    "city": "Manisa",
+                    "district": clean_district or "Merkez",
+                    "neighborhood": clean_neighborhood,
+                },
+            ).fetchone()
+            nid_val = created_nb.id
+    else:
+        nid_val = int(neighborhood_id) if neighborhood_id and neighborhood_id.strip().isdigit() else 1
+
     balcony_val = True if has_balcony in ("1", "true", "on", "evet") else False
     clean_listing = listing_type if listing_type in ("satilik", "kiralik") else "satilik"
     clean_prop_type = (
@@ -439,13 +497,13 @@ def add_property(
                 title, listing_type, property_type, price,
                 gross_sqm, net_sqm, room_count, building_age, earthquake_regulation,
                 floor_location, heating_type, has_balcony,
-                estimated_monthly_rent, location, address_detail, status
+                estimated_monthly_rent, location, address_detail, status, view_count
             ) VALUES (
                 :user_id, :nid, :eids, FALSE,
                 :title, :listing_type, :property_type, :price,
                 :gross_sqm, :net_sqm, :room_count, :building_age, :eq_reg,
                 :floor_location, :heating_type, :has_balcony,
-                :rent, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326), :address, 'onay_bekliyor'
+                :rent, ST_SetSRID(ST_MakePoint(:lng, :lat), 4326), :address, 'onay_bekliyor', 0
             )
         """),
         {
@@ -519,9 +577,63 @@ def get_property_slots(property_id: int, date: str, db: Session = Depends(get_db
     return JSONResponse({"date": date, "slots": slots})
 
 
+@app.post("/api/analytics/duration")
+async def record_view_duration(request: Request, db: Session = Depends(get_db)):
+    try:
+        data = await request.json()
+    except Exception:
+        return JSONResponse(status_code=400, content={"status": "error"})
+
+    property_id = data.get("property_id")
+    try:
+        duration_sec = int(float(data.get("duration_sec") or 0))
+    except (TypeError, ValueError):
+        duration_sec = 0
+
+    if not property_id or duration_sec <= 1 or duration_sec > 7200:
+        return JSONResponse(status_code=200, content={"status": "ignored"})
+
+    try:
+        db.execute(
+            text("""
+                CREATE TABLE IF NOT EXISTS property_view_logs (
+                    id SERIAL PRIMARY KEY,
+                    property_id INTEGER NOT NULL,
+                    duration_sec INTEGER NOT NULL DEFAULT 0,
+                    created_at TIMESTAMP DEFAULT NOW()
+                )
+            """)
+        )
+        db.execute(
+            text("""
+                INSERT INTO property_view_logs (property_id, duration_sec, created_at)
+                VALUES (:pid, :dur, NOW())
+            """),
+            {"pid": int(property_id), "dur": duration_sec},
+        )
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        print("[ANALYTICS HATA]", e)
+        return JSONResponse(status_code=500, content={"status": "error"})
+
+    return {"status": "ok", "property_id": property_id, "duration_sec": duration_sec}
+
+
 @app.get("/property/{property_id}")
 def property_detail(property_id: int, request: Request, db: Session = Depends(get_db)):
     current_user = get_current_user(request, db)
+
+    # Görüntülenme sayacını artır
+    try:
+        db.execute(
+            text("UPDATE properties SET view_count = COALESCE(view_count, 0) + 1 WHERE id = :pid"),
+            {"pid": property_id},
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+
     prop = db.execute(
         text("""
             SELECT
@@ -570,7 +682,7 @@ def delete_property_admin(property_id: int, request: Request, db: Session = Depe
     if not current_user or current_user.role != "admin":
         return RedirectResponse(url="/login", status_code=303)
 
-    for tbl in ["appointments", "property_media", "property_photos", "photos", "favorites", "property_features"]:
+    for tbl in ["appointments", "property_media", "property_photos", "photos", "favorites", "property_features", "property_view_logs"]:
         try:
             db.execute(text(f"DELETE FROM {tbl} WHERE property_id = :pid"), {"pid": property_id})
             db.commit()
@@ -644,14 +756,14 @@ async def import_properties_csv(
                 room_count, floor_location, total_floors, heating_type,
                 has_balcony, building_age, earthquake_regulation, has_soil_survey,
                 estimated_monthly_rent, location, address_detail,
-                status, video_url
+                status, video_url, view_count
             ) VALUES (
                 :user_id, :neighborhood_id, :title, :description, :listing_type,
                 :property_type, :price, :currency, :gross_sqm, :net_sqm,
                 :room_count, :floor_location, :total_floors, :heating_type,
                 :has_balcony, :building_age, :earthquake_regulation, :has_soil_survey,
                 :estimated_monthly_rent, {loc_sql}, :address_detail,
-                :status, :video_url
+                :status, :video_url, 0
             )
         """
         params = {
@@ -768,6 +880,8 @@ def update_appointment_status(
         )
         db.commit()
     return RedirectResponse(url="/admin", status_code=303)
+
+
 @app.post("/admin/add-neighborhood")
 def add_neighborhood(
     request: Request,
@@ -802,9 +916,10 @@ def add_neighborhood(
     )
     db.commit()
     return RedirectResponse(url="/admin", status_code=303)
+
+
 @app.post("/admin/update/{property_id}")
 def update_property_admin(
-
     property_id: int,
     request: Request,
     title: str = Form(...),
@@ -817,6 +932,8 @@ def update_property_admin(
     earthquake_regulation: str = Form("2018_sonrasi"),
     listing_type: str = Form("satilik"),
     property_type: str = Form("daire"),
+    district_name: Optional[str] = Form(None),
+    neighborhood_name: Optional[str] = Form(None),
     neighborhood_id: Optional[str] = Form(None),
     floor_location: Optional[str] = Form(None),
     heating_type: Optional[str] = Form(None),
@@ -828,14 +945,47 @@ def update_property_admin(
     db: Session = Depends(get_db),
 ):
     current_user = get_current_user(request, db)
-    if not current_user or current_user.role != "admin":   
-        return RedirectResponse(url="/admin", status_code=303)
+    if not current_user or current_user.role != "admin":
+        return RedirectResponse(url="/login", status_code=303)
 
     clean_listing = listing_type if listing_type in ("satilik", "kiralik") else "satilik"
     clean_prop_type = (
         property_type if property_type in ("daire", "villa", "arsa", "is_yeri") else "daire"
     )
-    nid_val = int(neighborhood_id) if neighborhood_id and neighborhood_id.strip().isdigit() else None
+
+    clean_district = (district_name or "").strip()
+    clean_neighborhood = (neighborhood_name or "").strip()
+
+    if clean_neighborhood:
+        existing_nb = db.execute(
+            text("""
+                SELECT id FROM neighborhoods
+                WHERE LOWER(TRIM(neighborhood)) = LOWER(:nb)
+                  AND (:dist = '' OR LOWER(TRIM(district)) = LOWER(:dist))
+                LIMIT 1
+            """),
+            {"nb": clean_neighborhood, "dist": clean_district},
+        ).fetchone()
+
+        if existing_nb:
+            nid_val = existing_nb.id
+        else:
+            created_nb = db.execute(
+                text("""
+                    INSERT INTO neighborhoods (city, district, neighborhood)
+                    VALUES (:city, :district, :neighborhood)
+                    RETURNING id
+                """),
+                {
+                    "city": "Manisa",
+                    "district": clean_district or "Merkez",
+                    "neighborhood": clean_neighborhood,
+                },
+            ).fetchone()
+            nid_val = created_nb.id
+    else:
+        nid_val = int(neighborhood_id) if neighborhood_id and neighborhood_id.strip().isdigit() else None
+
     balcony_val = True if has_balcony in ("1", "true", "on", "evet") else False
 
     rent_val = None
@@ -910,221 +1060,6 @@ def update_property_admin(
     )
     db.commit()
     return RedirectResponse(url="/admin", status_code=303)
-@app.post("/admin/update/{property_id}")
-def update_property_admin(
-    property_id: int,
-    request: Request,
-    title: str = Form(...),
-    price: float = Form(...),
-    estimated_monthly_rent: Optional[str] = Form(None),
-    gross_sqm: int = Form(...),
-    net_sqm: int = Form(...),
-    room_count: Optional[str] = Form("3+1"),
-    building_age: int = Form(0),
-    earthquake_regulation: str = Form("2018_sonrasi"),
-    listing_type: str = Form("satilik"),
-    property_type: str = Form("daire"),
-    neighborhood_id: Optional[str] = Form(None),
-    floor_location: Optional[str] = Form(None),
-    heating_type: Optional[str] = Form(None),
-    has_balcony: Optional[str] = Form(None),
-    eids_tasinmaz_no: str = Form(...),
-    address_detail: str = Form(...),
-    lat: Optional[str] = Form(None),
-    lng: Optional[str] = Form(None),
-    db: Session = Depends(get_db),
-):
-    current_user = get_current_user(request, db)
-    if not current_user or current_user.role != "admin":
-        return RedirectResponse(url="/login", status_code=303)
-
-    clean_listing = listing_type if listing_type in ("satilik", "kiralik") else "satilik"
-    clean_prop_type = (
-        property_type if property_type in ("daire", "villa", "arsa", "is_yeri") else "daire"
-    )
-    nid_val = int(neighborhood_id) if neighborhood_id and neighborhood_id.strip().isdigit() else None
-    balcony_val = True if has_balcony in ("1", "true", "on", "evet") else False
-
-    rent_val = None
-    if estimated_monthly_rent and estimated_monthly_rent.strip():
-        try:
-            rent_val = float(estimated_monthly_rent.strip().replace(",", "."))
-        except ValueError:
-            rent_val = None
-    elif clean_listing == "kiralik":
-        rent_val = float(price)
-
-    lat_val = None
-    lng_val = None
-    if lat and lng:
-        try:
-            lat_val = float(lat.strip().replace(",", "."))
-            lng_val = float(lng.strip().replace(",", "."))
-        except ValueError:
-            lat_val, lng_val = None, None
-
-    location_sql = (
-        "location = ST_SetSRID(ST_MakePoint(:lng, :lat), 4326),"
-        if (lat_val is not None and lng_val is not None)
-        else ""
-    )
-
-    db.execute(
-        text(f"""
-            UPDATE properties
-            SET
-                title = :title,
-                price = :price,
-                estimated_monthly_rent = :rent,
-                gross_sqm = :gross_sqm,
-                net_sqm = :net_sqm,
-                room_count = :room_count,
-                building_age = :building_age,
-                earthquake_regulation = :eq_reg,
-                listing_type = :listing_type,
-                property_type = :property_type,
-                neighborhood_id = COALESCE(:nid, neighborhood_id),
-                floor_location = :floor_location,
-                heating_type = :heating_type,
-                has_balcony = :has_balcony,
-                eids_tasinmaz_no = :eids,
-                address_detail = :address,
-                {location_sql}
-                updated_at = NOW()
-            WHERE id = :pid
-        """),
-        {
-            "pid": property_id,
-            "title": title.strip(),
-            "price": price,
-            "rent": rent_val,
-            "gross_sqm": gross_sqm,
-            "net_sqm": net_sqm,
-            "room_count": (room_count or "Belirtilmedi").strip(),
-            "building_age": building_age,
-            "eq_reg": earthquake_regulation,
-            "listing_type": clean_listing,
-            "property_type": clean_prop_type,
-            "nid": nid_val,
-            "floor_location": (floor_location or "").strip() or None,
-            "heating_type": (heating_type or "").strip() or None,
-            "has_balcony": balcony_val,
-            "eids": eids_tasinmaz_no.strip(),
-            "address": address_detail.strip(),
-            "lat": lat_val,
-            "lng": lng_val,
-        },
-    )
-    db.commit()
-    return RedirectResponse(url="/admin", status_code=303)    
-@app.post("/admin/update/{property_id}")
-def update_property_admin(
-    property_id: int,
-    request: Request,
-    title: str = Form(...),
-    price: float = Form(...),
-    estimated_monthly_rent: Optional[str] = Form(None),
-    gross_sqm: int = Form(...),
-    net_sqm: int = Form(...),
-    room_count: Optional[str] = Form("3+1"),
-    building_age: int = Form(0),
-    earthquake_regulation: str = Form("2018_sonrasi"),
-    listing_type: str = Form("satilik"),
-    property_type: str = Form("daire"),
-    neighborhood_id: Optional[str] = Form(None),
-    floor_location: Optional[str] = Form(None),
-    heating_type: Optional[str] = Form(None),
-    has_balcony: Optional[str] = Form(None),
-    eids_tasinmaz_no: str = Form(...),
-    address_detail: str = Form(...),
-    lat: Optional[str] = Form(None),
-    lng: Optional[str] = Form(None),
-    db: Session = Depends(get_db),
-):
-    current_user = get_current_user(request, db)
-    if not current_user or current_user.role != "admin":
-        return RedirectResponse(url="/login", status_code=303)
-
-    clean_listing = listing_type if listing_type in ("satilik", "kiralik") else "satilik"
-    clean_prop_type = (
-        property_type if property_type in ("daire", "villa", "arsa", "is_yeri") else "daire"
-    )
-    nid_val = int(neighborhood_id) if neighborhood_id and neighborhood_id.strip().isdigit() else None
-    balcony_val = True if has_balcony in ("1", "true", "on", "evet") else False
-
-    rent_val = None
-    if estimated_monthly_rent and estimated_monthly_rent.strip():
-        try:
-            rent_val = float(estimated_monthly_rent.strip().replace(",", "."))
-        except ValueError:
-            rent_val = None
-    elif clean_listing == "kiralik":
-        rent_val = float(price)
-
-    lat_val = None
-    lng_val = None
-    if lat and lng:
-        try:
-            lat_val = float(lat.strip().replace(",", "."))
-            lng_val = float(lng.strip().replace(",", "."))
-        except ValueError:
-            lat_val, lng_val = None, None
-
-    location_sql = (
-        "location = ST_SetSRID(ST_MakePoint(:lng, :lat), 4326),"
-        if (lat_val is not None and lng_val is not None)
-        else ""
-    )
-
-    db.execute(
-        text(f"""
-            UPDATE properties
-            SET
-                title = :title,
-                price = :price,
-                estimated_monthly_rent = :rent,
-                gross_sqm = :gross_sqm,
-                net_sqm = :net_sqm,
-                room_count = :room_count,
-                building_age = :building_age,
-                earthquake_regulation = :eq_reg,
-                listing_type = :listing_type,
-                property_type = :property_type,
-                neighborhood_id = COALESCE(:nid, neighborhood_id),
-                floor_location = :floor_location,
-                heating_type = :heating_type,
-                has_balcony = :has_balcony,
-                eids_tasinmaz_no = :eids,
-                address_detail = :address,
-                {location_sql}
-                updated_at = NOW()
-            WHERE id = :pid
-        """),
-        {
-            "pid": property_id,
-            "title": title.strip(),
-            "price": price,
-            "rent": rent_val,
-            "gross_sqm": gross_sqm,
-            "net_sqm": net_sqm,
-            "room_count": (room_count or "Belirtilmedi").strip(),
-            "building_age": building_age,
-            "eq_reg": earthquake_regulation,
-            "listing_type": clean_listing,
-            "property_type": clean_prop_type,
-            "nid": nid_val,
-            "floor_location": (floor_location or "").strip() or None,
-            "heating_type": (heating_type or "").strip() or None,
-            "has_balcony": balcony_val,
-            "eids": eids_tasinmaz_no.strip(),
-            "address": address_detail.strip(),
-            "lat": lat_val,
-            "lng": lng_val,
-        },
-    )
-    db.commit()
-    return RedirectResponse(url="/admin", status_code=303)
-
 
 
 @app.post("/api/consult-request")

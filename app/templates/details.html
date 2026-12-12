@@ -74,7 +74,7 @@
     </nav>
 
     <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-3 gap-8 flex-1">
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 space-y-6 min-w-0">
             <div class="bg-goldlight-surface rounded-2xl border border-goldlight-border overflow-hidden shadow-sm">
                 {% if photos and photos|length > 0 %}
                     <img src="{{ photos[0].url }}" alt="{{ property.title }}" class="w-full h-96 object-cover">
@@ -86,38 +86,77 @@
 
                 <div class="p-6 sm:p-8">
                     <div class="flex flex-wrap justify-between items-start gap-4">
-                        <div>
+                        <div class="min-w-0">
                             <span class="text-[11px] uppercase tracking-[0.16em] font-bold px-3 py-1 rounded-full bg-[#f8efd9] border border-goldlight-border text-goldlight-goldDark">
                                 {{ property.listing_type or 'Satılık' }}
                             </span>
-                            <h1 class="font-display text-2xl sm:text-3xl font-semibold mt-3 text-goldlight-ink">
+                            <h1 class="font-display text-2xl sm:text-3xl font-semibold mt-3 text-goldlight-ink break-words">
                                 {{ property.title }}
                             </h1>
-                            <p class="text-goldlight-muted text-xs sm:text-sm mt-1.5">
+                            <p class="text-goldlight-muted text-xs sm:text-sm mt-1.5 break-words">
                                 {{ property.neighborhood_name or '' }}{% if property.neighborhood_name %} • {% endif %}{{ property.address_detail }}
                             </p>
                         </div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-goldlight-goldDark">
+                        <div class="text-2xl sm:text-3xl font-extrabold text-goldlight-goldDark shrink-0">
                             {{ "{:,.0f}".format(property.price).replace(",", ".") }} ₺
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-7 pt-6 border-t border-goldlight-border text-center">
-                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl">
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
                             <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Oda Sayısı</div>
-                            <div class="font-bold text-goldlight-ink mt-1">{{ property.room_count }}</div>
+                            <div class="font-bold text-goldlight-ink mt-1 break-words">{{ property.room_count or 'Belirtilmedi' }}</div>
                         </div>
-                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl">
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
                             <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Net / Brüt m²</div>
-                            <div class="font-bold text-goldlight-ink mt-1">{{ property.net_sqm }} / {{ property.gross_sqm }} m²</div>
+                            <div class="font-bold text-goldlight-ink mt-1 break-words">{{ property.net_sqm or '-' }} / {{ property.gross_sqm or '-' }} m²</div>
                         </div>
-                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl">
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
                             <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Bina Yaşı</div>
-                            <div class="font-bold text-goldlight-ink mt-1">{{ property.building_age }}</div>
+                            <div class="font-bold text-goldlight-ink mt-1 break-words">{{ property.building_age if property.building_age is not none else '-' }}</div>
                         </div>
-                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl">
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
                             <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">EİDS No</div>
-                            <div class="font-bold text-goldlight-goldDark mt-1 font-mono text-xs">{{ property.eids_tasinmaz_no or '-' }}</div>
+                            <div class="font-bold text-goldlight-goldDark mt-1 font-mono text-xs break-all">{{ property.eids_tasinmaz_no or '-' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mt-3.5 text-center">
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
+                            <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Isıtma Tipi</div>
+                            <div class="font-bold text-goldlight-ink mt-1 text-xs sm:text-sm break-words">{{ property.heating_type or 'Belirtilmedi' }}</div>
+                        </div>
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
+                            <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Kat / Toplam Kat</div>
+                            <div class="font-bold text-goldlight-ink mt-1 text-xs sm:text-sm break-words">
+                                {{ property.floor_location or '-' }}{% if property.total_floors %} / {{ property.total_floors }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
+                            <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Balkon</div>
+                            <div class="font-bold text-goldlight-ink mt-1 text-xs sm:text-sm">
+                                {{ 'Var' if property.has_balcony is sameas true else ('Yok' if property.has_balcony is sameas false else 'Belirtilmedi') }}
+                            </div>
+                        </div>
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
+                            <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Deprem Yönetmeliği</div>
+                            <div class="font-bold text-goldlight-ink mt-1 text-xs sm:text-sm break-words">{{ property.earthquake_regulation or 'Belirtilmedi' }}</div>
+                        </div>
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
+                            <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Zemin Etüdü</div>
+                            <div class="font-bold text-goldlight-ink mt-1 text-xs sm:text-sm">
+                                {{ 'Var' if property.has_soil_survey is sameas true else ('Yok' if property.has_soil_survey is sameas false else 'Belirtilmedi') }}
+                            </div>
+                        </div>
+                        <div class="bg-goldlight-bg border border-goldlight-border p-3.5 rounded-xl min-w-0">
+                            <div class="text-[11px] uppercase tracking-wider text-goldlight-muted">Tahmini Kira</div>
+                            <div class="font-bold text-goldlight-goldDark mt-1 text-xs sm:text-sm break-words">
+                                {% if property.estimated_monthly_rent %}
+                                    {{ "{:,.0f}".format(property.estimated_monthly_rent).replace(",", ".") }} ₺
+                                {% else %}
+                                    Belirtilmedi
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
 
@@ -141,7 +180,7 @@
             {% endif %}
         </div>
 
-        <div class="bg-goldlight-surface rounded-2xl border border-goldlight-gold p-6 sm:p-7 h-fit shadow-sm">
+        <div class="bg-goldlight-surface rounded-2xl border border-goldlight-gold p-6 sm:p-7 h-fit shadow-sm min-w-0">
             <div class="text-[10px] tracking-[0.22em] text-goldlight-goldDark uppercase font-bold">ÖZEL DANIŞMANLIK</div>
             <h2 class="font-display text-xl text-goldlight-ink mt-1">Yerinde Görme & Randevu</h2>
             <p class="text-xs text-goldlight-muted mt-1">Danışman: <span class="font-semibold text-goldlight-ink">{{ property.agent_name }}</span></p>
